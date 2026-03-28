@@ -126,4 +126,40 @@ struct CreateEventViewModelTests {
         #expect(vm.tasks.count == entry.tasks.count)
         #expect(vm.currentStep == .details)
     }
+
+    @Test("createEvent stores location on event when destination is set")
+    func createEventStoresLocation() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Night Out"
+        vm.arrivalTime = Date().addingTimeInterval(7200)
+        vm.destination = "123 Main Street, London"
+        vm.tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 10)]
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events[0].location == "123 Main Street, London")
+    }
+
+    @Test("createEvent stores nil location when destination is empty")
+    func createEventStoresNilLocationWhenEmpty() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Night Out"
+        vm.arrivalTime = Date().addingTimeInterval(7200)
+        vm.destination = ""
+        vm.tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 10)]
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events[0].location == nil)
+    }
 }

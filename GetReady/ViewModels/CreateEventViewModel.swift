@@ -10,10 +10,11 @@ final class CreateEventViewModel {
     var currentStep: Step = .templatePicker
     var eventName: String = ""
     var arrivalTime: Date = Calendar.current.date(byAdding: .hour, value: 2, to: .now) ?? .now
+    var destination: String = ""
     var tasks: [TaskDefinition] = []
     var selectedTemplate: BuiltInTemplates.Entry? = nil
+    var travelWarning: String? = nil
 
-    /// After the Details step, go to the questionnaire only when a template was selected.
     var nextStepAfterDetails: Step {
         selectedTemplate != nil ? .questionnaire : .taskReview
     }
@@ -29,7 +30,12 @@ final class CreateEventViewModel {
         let taskInputs = tasks.map { TaskInput(name: $0.name, durationMinutes: $0.defaultDurationMinutes) }
         let scheduled = ScheduleEngine.schedule(tasks: taskInputs, deadline: arrivalTime)
 
-        let event = Event(name: eventName, arrivalTime: arrivalTime)
+        let trimmedDestination = destination.trimmingCharacters(in: .whitespaces)
+        let event = Event(
+            name: eventName,
+            arrivalTime: arrivalTime,
+            location: trimmedDestination.isEmpty ? nil : trimmedDestination
+        )
         context.insert(event)
 
         for cp in scheduled {
