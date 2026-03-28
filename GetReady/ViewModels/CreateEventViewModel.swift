@@ -6,7 +6,7 @@ import Observation
 @Observable
 @MainActor
 final class CreateEventViewModel {
-    enum Step { case templatePicker, details, questionnaire, taskReview }
+    enum Step: Hashable { case templatePicker, details, questionnaire, taskReview }
 
     var currentStep: Step = .templatePicker
     var eventName: String = ""

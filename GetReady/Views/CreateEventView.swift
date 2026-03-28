@@ -39,7 +39,11 @@ struct CreateEventView: View {
                 }
                 if vm.currentStep != .templatePicker {
                     ToolbarItem(placement: .navigationBarLeading) {
-                        Button("Back") { vm.currentStep = previousStep }
+                        Button("Back") {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                vm.currentStep = previousStep
+                            }
+                        }
                     }
                 }
             }
@@ -86,12 +90,15 @@ struct CreateEventView: View {
         guard let template = vm.selectedTemplate else { return }
         do {
             let aiTasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
-            vm.tasks = await vm.applyTravelETA(
+            let updatedTasks = await vm.applyTravelETA(
                 tasks: aiTasks,
                 answers: questionnaireVM.answers,
                 travelService: travelService
             )
-            vm.currentStep = .taskReview
+            withAnimation(.easeInOut(duration: 0.3)) {
+                vm.tasks = updatedTasks
+                vm.currentStep = .taskReview
+            }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -102,6 +109,7 @@ struct CreateEventView: View {
         defer { isCreating = false }
         do {
             try await vm.createEvent(in: modelContext, alarmService: alarmService)
+            UINotificationFeedbackGenerator().notificationOccurred(.success)
             dismiss()
         } catch {
             errorMessage = error.localizedDescription
@@ -119,7 +127,9 @@ private struct TemplatePickerStep: View {
             Section("Choose a template") {
                 ForEach(BuiltInTemplates.all) { entry in
                     Button {
-                        vm.selectTemplate(entry)
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            vm.selectTemplate(entry)
+                        }
                     } label: {
                         VStack(alignment: .leading, spacing: 4) {
                             Text(entry.name)
@@ -136,10 +146,12 @@ private struct TemplatePickerStep: View {
 
             Section {
                 Button {
-                    vm.eventName = ""
-                    vm.tasks = []
-                    vm.selectedTemplate = nil
-                    vm.currentStep = .details
+                    withAnimation(.easeInOut(duration: 0.3)) {
+                        vm.eventName = ""
+                        vm.tasks = []
+                        vm.selectedTemplate = nil
+                        vm.currentStep = .details
+                    }
                 } label: {
                     Label("Start from scratch", systemImage: "plus.circle")
                 }
@@ -182,7 +194,9 @@ private struct DetailsStep: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button {
-                vm.currentStep = vm.nextStepAfterDetails
+                withAnimation(.easeInOut(duration: 0.3)) {
+                    vm.currentStep = vm.nextStepAfterDetails
+                }
             } label: {
                 Text("Next")
                     .frame(maxWidth: .infinity)
