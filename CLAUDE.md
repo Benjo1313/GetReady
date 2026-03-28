@@ -1,0 +1,172 @@
+# GetReady — iOS App
+
+Reverse-scheduling time management app. User picks a template, answers an AI-powered questionnaire, and gets a personalised checkpoint timeline with alarms working backward from their arrival deadline.
+
+## Tech Stack
+
+- **Swift 6 / SwiftUI** — iOS 17+, strict concurrency
+- **SwiftData** — persistence (Event, Checkpoint, Template)
+- **Swift Testing** — `@Suite`, `@Test`, `#expect` (not XCTest)
+- **UNUserNotificationCenter** — local alarms
+- **DeepSeek API** — `deepseek-chat` model, `response_format: json_object`
+- **xcodegen** — auto-discovers `.swift` files; run `xcodegen generate` after adding/removing files
+- **MapKit** — `MKDirections` + `CLGeocoder` for travel ETA (Phase 3 complete)
+
+## Project Structure
+
+```
+GetReady/
+├── App/
+│   ├── GetReadyApp.swift              — Entry point, SwiftData container, environment injection
+│   ├── ContentView.swift              — Root view (embeds HomeView)
+│   ├── AlarmServiceEnvironment.swift  — @Entry key for AlarmService
+│   ├── AIServiceEnvironment.swift     — @Entry key for AIService
+│   └── TravelServiceEnvironment.swift — @Entry key for TravelService
+├── Config/
+│   ├── Secrets.swift                  — GITIGNORED — real DeepSeek API key
+│   └── Secrets.swift.example          — Committed placeholder
+├── Models/
+│   ├── Event.swift                    — SwiftData: id, name, arrivalTime, createdAt, checkpoints
+│   ├── Checkpoint.swift               — SwiftData: id, name, startTime, durationMinutes, isCompleted, event?
+│   ├── Template.swift                 — SwiftData Template + TaskDefinition value type (Codable, Identifiable)
+│   └── QuestionnaireModels.swift      — QuestionnaireQuestion, QuestionOption, QuestionAnswer
+├── Templates/
+│   ├── BuiltInTemplates.swift         — Static Entry structs: Going Out, Going to Work, Casual Day Out, Catching a Flight
+│   └── QuestionnaireQuestions.swift   — Hardcoded questions per template, dispatched by template.name
+├── ViewModels/
+│   ├── CreateEventViewModel.swift     — Step enum, event fields, destination, applyTravelETA(tasks:answers:travelService:), transportMode(from:)
+│   ├── QuestionnaireViewModel.swift   — Question state, selectedAnswers, allAnswered, answers, buildTasks(aiService:template:)
+│   └── ActiveEventViewModel.swift     — Sorted checkpoints, toggle completion
+├── Views/
+│   ├── HomeView.swift                 — Event list + empty state + sheet trigger
+│   ├── CreateEventView.swift          — Multi-step sheet with 4 private sub-views
+│   ├── QuestionnaireStep.swift        — Question cards + OptionChip tap-to-select
+│   └── ActiveEventView.swift          — Next-up + full checkpoint list
+└── Services/
+    ├── AIService.swift                — DeepSeek actor, injectable HTTPClient protocol
+    ├── ScheduleEngine.swift           — Pure backward-scheduling: schedule(tasks:deadline:) → [ScheduledCheckpoint]
+    ├── AlarmService.swift             — UNUserNotificationCenter wrapper
+    └── TravelService.swift            — MapKit ETA actor, injectable TravelClient protocol
+```
+
+## Build & Test
+
+```bash
+# After adding/removing .swift files
+cd /Users/benkaul/Projects/GetReady && xcodegen generate
+
+# Run tests (simulator must be available)
+xcodebuild test \
+  -project GetReady.xcodeproj \
+  -scheme GetReady \
+  -destination 'id=D377B274-EE2E-47ED-B466-D2A96E0BBF64' \
+  2>&1 | grep -E "(✔|✗|passed|failed)"
+```
+
+70/70 tests currently passing across 9 suites.
+
+## Key Conventions
+
+**Environment injection** — Services are injected via `@Entry` custom `EnvironmentValues` keys, not singletons. Access with `@Environment(\.aiService)` etc.
+
+**ViewModel pattern** — `@Observable @MainActor final class`. No `@Published`. All VMs live as `@State` in views.
+
+**`AIService` is an `actor`** — must `await` calls from `@MainActor` context. The injectable `HTTPClient: Sendable` protocol (`URLSession` satisfies it) enables test mocking without network.
+
+**`TravelService` is an `actor`** — same pattern as AIService. Injectable `TravelClient: Sendable` protocol; real implementation is `MapKitClient` (private, `@unchecked Sendable`). Wraps `CLGeocoder` and `MKDirections` with `withCheckedThrowingContinuation`. `MockTravelClient` lives in `TravelServiceTests.swift` and is shared with `CreateEventViewModelTests.swift` (same test target).
+
+**`MockHTTPClient`** is defined in `AIServiceTests.swift` and used in `QuestionnaireViewModelTests.swift` — both are in the same test target so this works. If more test files need it, extract to a shared test helper file.
+
+**xcodegen** — never manually edit `GetReady.xcodeproj`. Add files, then regenerate.
+
+**No `notificationID` on Checkpoint** — alarms are keyed by `"\(eventId)-\(checkpointName)"`.
+
+**`TaskDefinition` has a stable `UUID id`** — important for `ForEach($vm.tasks)` to work correctly without duplicate-key issues.
+
+## Event Creation Flow
+
+```
+Template Picker → Details → [Questionnaire*] → Task Review → (create)
+```
+
+`*` Questionnaire step only appears when a template is selected. "Start from scratch" skips it.
+
+- **Template Picker** — shows `BuiltInTemplates.all` + "Start from scratch"
+- **Details** — event name + arrival time DatePicker + optional destination field (`vm.destination`)
+- **Questionnaire** — loads hardcoded questions for the template, user taps chips, taps "Build My Schedule" → `QuestionnaireViewModel.buildTasks` calls DeepSeek → returns `[TaskDefinition]` → `applyTravelETA` overwrites the Travel task duration with a real MapKit ETA (if destination entered)
+- **Task Review** — editable list (stepper per task, delete/reorder), "Create Event" button
+
+## Data Models (actual, as built)
+
+```swift
+@Model final class Event {
+    var id: UUID
+    var name: String
+    var arrivalTime: Date       // the hard deadline
+    var createdAt: Date
+    var location: String?       // destination address, nil if not entered
+    @Relationship(deleteRule: .cascade) var checkpoints: [Checkpoint]
+}
+
+@Model final class Checkpoint {
+    var id: UUID
+    var name: String
+    var startTime: Date
+    var durationMinutes: Int
+    var isCompleted: Bool
+    var event: Event?
+}
+
+struct TaskDefinition: Codable, Identifiable {
+    var id: UUID
+    var name: String
+    var defaultDurationMinutes: Int
+}
+```
+
+**`Event.location`** — optional destination address stored on creation. Set from `CreateEventViewModel.destination` (trimmed, nil if empty).
+
+## AIService
+
+- `actor AIService` with `init(apiKey: String, client: HTTPClient = URLSession.shared)`
+- Calls `https://api.deepseek.com/chat/completions` with `model: "deepseek-chat"`, `response_format: json_object`
+- Response is double-encoded: outer API envelope → `choices[0].message.content` string → parse as `{"tasks":[{"name":..., "minutes":...}]}`
+- Errors: `AIServiceError.badResponse(statusCode:)`, `.emptyChoices`, `.invalidJSON(String)`
+
+## Secrets
+
+`GetReady/Config/Secrets.swift` is gitignored. Copy `Secrets.swift.example` → `Secrets.swift` and fill in your DeepSeek API key:
+
+```swift
+enum Secrets {
+    static let deepSeekAPIKey = "your-real-key-here"
+}
+```
+
+## Implementation Status
+
+| Phase | Status |
+|-------|--------|
+| Phase 1: Foundation (scheduling, alarms, home, create flow, active view) | ✅ Complete |
+| Phase 2: AI questionnaire (AIService, QuestionnaireViewModel, QuestionnaireStep) | ✅ Complete |
+| Phase 3: TravelService (MapKit ETA for Travel task) | ✅ Complete |
+| Phase 4: Polish (animations, haptics, onboarding) | Not started |
+| Phase 5: Live Activity + Dynamic Island | Not started |
+
+## Phase 3 Design Decisions (resolved)
+
+1. **Destination input** — optional text field in the Details step, bound to `vm.destination`
+2. **ETA vs AI estimate** — MapKit ETA *replaces* the AI's travel task duration after `buildTasks` returns
+3. **Fallback** — on any TravelService failure (permission denied, geocoding failed, no route), original AI estimate is kept and a non-blocking alert is shown (`vm.travelWarning`)
+4. **"Catching a Flight"** — "Travel to airport" task uses TravelService via the same `travelTaskNames` set
+5. **"Start from scratch"** — TravelService runs for all paths; if user enters a destination and adds a "Travel" task manually, ETA applies at creation time (no ETA during the scratch flow since no questionnaire step runs)
+
+## TravelService
+
+- `actor TravelService` with `init(client: TravelClient = MapKitClient())`
+- `TravelClient: Sendable` protocol — `func eta(to destination: String, mode: MKDirectionsTransportType) async throws -> Int`
+- `TravelServiceError`: `.geocodingFailed`, `.noRouteFound` (both `LocalizedError` + `Equatable`)
+- `MapKitClient` (private, `@unchecked Sendable`) — geocodes via `CLGeocoder`, routes via `MKDirections`, returns `Int(ceil(seconds / 60))`
+- Both ObjC objects retained in `let` constants before callbacks fire (ARC safety)
+- Transport mode extracted from questionnaire answers by keyword-matching question text: "getting there" / "commuting" / "getting to the airport" → maps label to `.automobile` / `.walking` / `.transit`
+- ⚠️ **Known fragility:** `transportMode(from:)` matches against question prose strings — if `QuestionnaireQuestions.swift` wording changes, the match silently falls back to `.automobile`. Fix in a future task: add a `questionKind` enum to `QuestionnaireQuestion` for structural matching.
