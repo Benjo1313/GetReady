@@ -5,6 +5,7 @@ struct CreateEventView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.alarmService) private var alarmService
     @Environment(\.aiService) private var aiService
+    @Environment(\.travelService) private var travelService
     @Environment(\.dismiss) private var dismiss
 
     @State private var vm = CreateEventViewModel()
@@ -50,6 +51,14 @@ struct CreateEventView: View {
             } message: {
                 Text(errorMessage ?? "")
             }
+            .alert("Travel time estimate", isPresented: .init(
+                get: { vm.travelWarning != nil },
+                set: { if !$0 { vm.travelWarning = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(vm.travelWarning ?? "")
+            }
         }
     }
 
@@ -77,6 +86,11 @@ struct CreateEventView: View {
         guard let template = vm.selectedTemplate else { return }
         do {
             vm.tasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
+            vm.tasks = await vm.applyTravelETA(
+                tasks: vm.tasks,
+                answers: questionnaireVM.answers,
+                travelService: travelService
+            )
             vm.currentStep = .taskReview
         } catch {
             errorMessage = error.localizedDescription
