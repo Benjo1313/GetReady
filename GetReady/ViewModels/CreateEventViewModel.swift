@@ -30,7 +30,7 @@ final class CreateEventViewModel {
         let taskInputs = tasks.map { TaskInput(name: $0.name, durationMinutes: $0.defaultDurationMinutes) }
         let scheduled = ScheduleEngine.schedule(tasks: taskInputs, deadline: arrivalTime)
 
-        let trimmedDestination = destination.trimmingCharacters(in: .whitespaces)
+        let trimmedDestination = destination.trimmingCharacters(in: .whitespacesAndNewlines)
         let event = Event(
             name: eventName,
             arrivalTime: arrivalTime,

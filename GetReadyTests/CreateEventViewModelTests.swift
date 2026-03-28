@@ -162,4 +162,22 @@ struct CreateEventViewModelTests {
         let events = try context.fetch(FetchDescriptor<Event>())
         #expect(events[0].location == nil)
     }
+
+    @Test("createEvent stores nil location when destination is whitespace only")
+    func createEventStoresNilLocationWhenWhitespace() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Night Out"
+        vm.arrivalTime = Date().addingTimeInterval(7200)
+        vm.destination = "   "
+        vm.tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 10)]
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events[0].location == nil)
+    }
 }
