@@ -5,6 +5,7 @@ import MapKit
 
 // MockTravelClient is used here and in CreateEventViewModelTests.swift.
 // Both files are in the same test target so this compiles fine.
+// @unchecked Sendable: safe because each test creates its own instance — no shared state across tests.
 final class MockTravelClient: TravelClient, @unchecked Sendable {
     var stubbedMinutes: Int
     var stubbedError: Error?

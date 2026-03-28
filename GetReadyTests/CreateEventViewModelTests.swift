@@ -299,6 +299,7 @@ struct CreateEventViewModelTests {
         _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service)
 
         #expect(client.capturedModes == [.automobile])
+        #expect(client.capturedDestinations == ["123 Main St"])
     }
 
     @Test("applyTravelETA passes transit mode for Public transit answer")
