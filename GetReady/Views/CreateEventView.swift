@@ -85,9 +85,9 @@ struct CreateEventView: View {
         defer { isCreating = false }
         guard let template = vm.selectedTemplate else { return }
         do {
-            vm.tasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
+            let aiTasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
             vm.tasks = await vm.applyTravelETA(
-                tasks: vm.tasks,
+                tasks: aiTasks,
                 answers: questionnaireVM.answers,
                 travelService: travelService
             )
