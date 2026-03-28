@@ -86,15 +86,4 @@ struct QuestionnaireViewModelTests {
         #expect(tasks[1].name == "Travel")
     }
 
-    @Test("buildTasks sets isLoading to false after completion")
-    func buildTasksClearsLoading() async throws {
-        let vm = QuestionnaireViewModel()
-        vm.loadQuestions(for: BuiltInTemplates.goingOut)
-        for q in vm.questions { vm.select(option: q.options[0], for: q) }
-
-        let aiService = makeAIService(tasks: [("Shower", 20)])
-        _ = try await vm.buildTasks(aiService: aiService, template: BuiltInTemplates.goingOut)
-
-        #expect(vm.isLoading == false)
-    }
 }

@@ -14,7 +14,14 @@ final class Template {
     }
 }
 
-struct TaskDefinition: Codable {
+struct TaskDefinition: Codable, Identifiable {
+    var id: UUID
     var name: String
     var defaultDurationMinutes: Int
+
+    init(name: String, defaultDurationMinutes: Int) {
+        self.id = UUID()
+        self.name = name
+        self.defaultDurationMinutes = defaultDurationMinutes
+    }
 }

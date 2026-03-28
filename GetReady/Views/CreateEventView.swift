@@ -179,7 +179,7 @@ private struct TaskReviewStep: View {
     var body: some View {
         List {
             Section {
-                ForEach($vm.tasks, id: \.name) { $task in
+                ForEach($vm.tasks) { $task in
                     HStack {
                         Text(task.name)
                         Spacer()

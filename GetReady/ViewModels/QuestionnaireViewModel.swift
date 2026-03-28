@@ -6,7 +6,6 @@ import Observation
 final class QuestionnaireViewModel {
     var questions: [QuestionnaireQuestion] = []
     var selectedAnswers: [UUID: QuestionOption] = [:]
-    var isLoading = false
 
     func loadQuestions(for template: BuiltInTemplates.Entry) {
         questions = QuestionnaireQuestions.questions(for: template)
@@ -25,8 +24,6 @@ final class QuestionnaireViewModel {
         aiService: AIService,
         template: BuiltInTemplates.Entry
     ) async throws -> [TaskDefinition] {
-        isLoading = true
-        defer { isLoading = false }
         let answers = questions.compactMap { question -> QuestionAnswer? in
             guard let option = selectedAnswers[question.id] else { return nil }
             return QuestionAnswer(
