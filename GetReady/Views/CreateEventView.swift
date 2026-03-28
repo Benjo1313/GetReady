@@ -4,9 +4,11 @@ import SwiftData
 struct CreateEventView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.alarmService) private var alarmService
+    @Environment(\.aiService) private var aiService
     @Environment(\.dismiss) private var dismiss
 
     @State private var vm = CreateEventViewModel()
+    @State private var questionnaireVM = QuestionnaireViewModel()
     @State private var isCreating = false
     @State private var errorMessage: String?
 
@@ -18,6 +20,10 @@ struct CreateEventView: View {
                     TemplatePickerStep(vm: vm)
                 case .details:
                     DetailsStep(vm: vm)
+                case .questionnaire:
+                    QuestionnaireStep(vm: questionnaireVM, isLoading: isCreating) {
+                        await buildAndAdvance()
+                    }
                 case .taskReview:
                     TaskReviewStep(vm: vm, isCreating: isCreating) {
                         await createEvent()
@@ -51,6 +57,7 @@ struct CreateEventView: View {
         switch vm.currentStep {
         case .templatePicker: "New Event"
         case .details: "Details"
+        case .questionnaire: "Personalise"
         case .taskReview: "Review Tasks"
         }
     }
@@ -59,7 +66,20 @@ struct CreateEventView: View {
         switch vm.currentStep {
         case .templatePicker: .templatePicker
         case .details: .templatePicker
-        case .taskReview: .details
+        case .questionnaire: .details
+        case .taskReview: vm.selectedTemplate != nil ? .questionnaire : .details
+        }
+    }
+
+    private func buildAndAdvance() async {
+        isCreating = true
+        defer { isCreating = false }
+        guard let template = vm.selectedTemplate else { return }
+        do {
+            vm.tasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
+            vm.currentStep = .taskReview
+        } catch {
+            errorMessage = error.localizedDescription
         }
     }
 
@@ -104,6 +124,7 @@ private struct TemplatePickerStep: View {
                 Button {
                     vm.eventName = ""
                     vm.tasks = []
+                    vm.selectedTemplate = nil
                     vm.currentStep = .details
                 } label: {
                     Label("Start from scratch", systemImage: "plus.circle")
@@ -136,7 +157,7 @@ private struct DetailsStep: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button {
-                vm.currentStep = .taskReview
+                vm.currentStep = vm.nextStepAfterDetails
             } label: {
                 Text("Next")
                     .frame(maxWidth: .infinity)

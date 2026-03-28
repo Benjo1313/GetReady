@@ -5,16 +5,23 @@ import Observation
 @Observable
 @MainActor
 final class CreateEventViewModel {
-    enum Step { case templatePicker, details, taskReview }
+    enum Step { case templatePicker, details, questionnaire, taskReview }
 
     var currentStep: Step = .templatePicker
     var eventName: String = ""
     var arrivalTime: Date = Calendar.current.date(byAdding: .hour, value: 2, to: .now) ?? .now
     var tasks: [TaskDefinition] = []
+    var selectedTemplate: BuiltInTemplates.Entry? = nil
+
+    /// After the Details step, go to the questionnaire only when a template was selected.
+    var nextStepAfterDetails: Step {
+        selectedTemplate != nil ? .questionnaire : .taskReview
+    }
 
     func selectTemplate(_ entry: BuiltInTemplates.Entry) {
         eventName = entry.name
         tasks = entry.tasks
+        selectedTemplate = entry
         currentStep = .details
     }
 
