@@ -42,7 +42,8 @@ private final class MapKitClient: TravelClient, @unchecked Sendable {
     func eta(to destination: String, mode: MKDirectionsTransportType) async throws -> Int {
         // Step 1: geocode the address string to get map coordinates
         let placemarks: [CLPlacemark] = try await withCheckedThrowingContinuation { continuation in
-            CLGeocoder().geocodeAddressString(destination) { placemarks, error in
+            let geocoder = CLGeocoder()
+            geocoder.geocodeAddressString(destination) { placemarks, error in
                 if let error {
                     continuation.resume(throwing: error)
                 } else {
@@ -63,7 +64,8 @@ private final class MapKitClient: TravelClient, @unchecked Sendable {
         // Extract travel time inside the callback to avoid sending non-Sendable
         // MKDirections.Response across the concurrency boundary.
         let travelTimeSeconds: TimeInterval = try await withCheckedThrowingContinuation { continuation in
-            MKDirections(request: request).calculate { response, error in
+            let directions = MKDirections(request: request)
+            directions.calculate { response, error in
                 if let error {
                     continuation.resume(throwing: error)
                 } else if let route = response?.routes.first {
