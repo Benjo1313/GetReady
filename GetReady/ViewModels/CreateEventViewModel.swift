@@ -69,6 +69,7 @@ final class CreateEventViewModel {
             let minutes = try await travelService.eta(to: trimmed, mode: mode)
             var updated = tasks
             updated[travelIndex].defaultDurationMinutes = minutes
+            travelWarning = nil
             return updated
         } catch {
             travelWarning = "Couldn't get live travel time — using estimated duration instead."
@@ -83,6 +84,8 @@ final class CreateEventViewModel {
         }) else { return .automobile }
 
         let label = answer.selectedOptionLabel.lowercased()
+        // MapKit has no .cycling transport type; .walking is the closest available fallback.
+        // This produces pedestrian-path routing and may underestimate cycling time on longer routes.
         if label.contains("walking") || label.contains("cycling") { return .walking }
         if label.contains("transit") { return .transit }
         return .automobile

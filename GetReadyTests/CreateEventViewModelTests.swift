@@ -207,6 +207,7 @@ struct CreateEventViewModelTests {
         let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
 
         #expect(result[0].defaultDurationMinutes == 20)
+        #expect(vm.travelWarning == nil)
     }
 
     @Test("applyTravelETA skips when no travel task present")
@@ -261,6 +262,24 @@ struct CreateEventViewModelTests {
 
         #expect(result[0].defaultDurationMinutes == 20) // unchanged — fell back to AI estimate
         #expect(vm.travelWarning != nil)
+    }
+
+    @Test("applyTravelETA clears travelWarning on subsequent successful call")
+    func applyETAClearsWarningOnSuccess() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "123 Main St"
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+
+        // First call fails — sets travelWarning
+        let failService = TravelService(client: MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.geocodingFailed))
+        _ = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: failService)
+        #expect(vm.travelWarning != nil)
+
+        // Second call succeeds — travelWarning should be cleared
+        let successService = TravelService(client: MockTravelClient(stubbedMinutes: 30, stubbedError: nil))
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: successService)
+        #expect(result[0].defaultDurationMinutes == 30)
+        #expect(vm.travelWarning == nil)
     }
 
     // MARK: - transportMode
