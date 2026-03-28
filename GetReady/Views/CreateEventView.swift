@@ -154,6 +154,17 @@ private struct DetailsStep: View {
                 )
                 .datePickerStyle(.graphical)
             }
+
+            Section {
+                TextField("Address or place name (optional)", text: $vm.destination)
+                    .autocorrectionDisabled()
+                    .textContentType(.fullStreetAddress)
+            } header: {
+                Text("Where are you going?")
+            } footer: {
+                Text("Used to calculate real travel time.")
+                    .font(.caption)
+            }
         }
         .safeAreaInset(edge: .bottom) {
             Button {
