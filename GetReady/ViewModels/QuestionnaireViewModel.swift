@@ -20,11 +20,8 @@ final class QuestionnaireViewModel {
         !questions.isEmpty && questions.allSatisfy { selectedAnswers[$0.id] != nil }
     }
 
-    func buildTasks(
-        aiService: AIService,
-        template: BuiltInTemplates.Entry
-    ) async throws -> [TaskDefinition] {
-        let answers = questions.compactMap { question -> QuestionAnswer? in
+    var answers: [QuestionAnswer] {
+        questions.compactMap { question in
             guard let option = selectedAnswers[question.id] else { return nil }
             return QuestionAnswer(
                 questionID: question.id,
@@ -32,6 +29,12 @@ final class QuestionnaireViewModel {
                 selectedOptionLabel: option.label
             )
         }
+    }
+
+    func buildTasks(
+        aiService: AIService,
+        template: BuiltInTemplates.Entry
+    ) async throws -> [TaskDefinition] {
         return try await aiService.buildTaskList(
             templateName: template.name,
             defaultTasks: template.tasks,

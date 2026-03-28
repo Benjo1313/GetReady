@@ -86,4 +86,27 @@ struct QuestionnaireViewModelTests {
         #expect(tasks[1].name == "Travel")
     }
 
+    @Test("answers returns QuestionAnswer for each answered question")
+    func answersReturnsAnsweredQuestions() {
+        let vm = QuestionnaireViewModel()
+        let entry = BuiltInTemplates.goingOut
+        vm.loadQuestions(for: entry)
+
+        // answer only the first question
+        let firstQ = vm.questions[0]
+        vm.select(option: firstQ.options[0], for: firstQ)
+
+        // only 1 answer even though there are 4 questions
+        #expect(vm.answers.count == 1)
+        #expect(vm.answers[0].questionText == firstQ.text)
+        #expect(vm.answers[0].selectedOptionLabel == firstQ.options[0].label)
+    }
+
+    @Test("answers is empty when nothing selected")
+    func answersEmptyWhenNothingSelected() {
+        let vm = QuestionnaireViewModel()
+        vm.loadQuestions(for: BuiltInTemplates.goingOut)
+        #expect(vm.answers.isEmpty)
+    }
+
 }
