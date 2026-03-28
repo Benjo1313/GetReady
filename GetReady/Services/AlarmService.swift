@@ -1,0 +1,63 @@
+import Foundation
+import UserNotifications
+
+protocol NotificationScheduler: Sendable {
+    func requestAuthorization() async throws -> Bool
+    func schedule(_ request: UNNotificationRequest) async throws
+    func cancel(identifiers: [String]) async
+}
+
+final class LiveNotificationScheduler: NotificationScheduler {
+    func requestAuthorization() async throws -> Bool {
+        try await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge])
+    }
+
+    func schedule(_ request: UNNotificationRequest) async throws {
+        try await UNUserNotificationCenter.current().add(request)
+    }
+
+    func cancel(identifiers: [String]) async {
+        UNUserNotificationCenter.current().removePendingNotificationRequests(withIdentifiers: identifiers)
+    }
+}
+
+actor AlarmService {
+    private let scheduler: any NotificationScheduler
+    private var scheduledIdentifiers: [UUID: [String]] = [:]
+
+    init(scheduler: any NotificationScheduler = LiveNotificationScheduler()) {
+        self.scheduler = scheduler
+    }
+
+    /// Schedules a local notification for each checkpoint.
+    func scheduleAlarms(for checkpoints: [ScheduledCheckpoint], eventId: UUID) async throws {
+        var identifiers: [String] = []
+
+        for (index, checkpoint) in checkpoints.enumerated() {
+            let identifier = "\(eventId.uuidString)-\(index)"
+            identifiers.append(identifier)
+
+            let content = UNMutableNotificationContent()
+            content.title = "GetReady"
+            content.body = checkpoint.name
+            content.sound = .default
+
+            let components = Calendar.current.dateComponents(
+                [.year, .month, .day, .hour, .minute, .second],
+                from: checkpoint.startTime
+            )
+            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+            let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+            try await scheduler.schedule(request)
+        }
+
+        scheduledIdentifiers[eventId] = identifiers
+    }
+
+    /// Cancels all pending notifications for the given event.
+    func cancelAlarms(for eventId: UUID) async {
+        let identifiers = scheduledIdentifiers[eventId, default: []]
+        await scheduler.cancel(identifiers: identifiers)
+        scheduledIdentifiers.removeValue(forKey: eventId)
+    }
+}
