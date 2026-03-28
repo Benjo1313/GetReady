@@ -360,4 +360,27 @@ struct CreateEventViewModelTests {
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
     }
+
+    @Test("transportMode matches by questionKind, not question text")
+    func transportModeMatchesByKind() {
+        // A transport question with completely different wording still works
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "Pick your ride, homie",
+            selectedOptionLabel: "Public transit (~30 min)",
+            questionKind: .transport
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .transit)
+    }
+
+    @Test("transportMode ignores non-transport questions even if text contains travel keywords")
+    func transportModeIgnoresNonTransportKind() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you getting there?",
+            selectedOptionLabel: "Walking (~15 min)",
+            questionKind: .grooming  // wrong kind — should be ignored
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
+    }
 }

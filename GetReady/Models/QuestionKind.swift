@@ -1,6 +1,6 @@
 import Foundation
 
-enum QuestionKind: Equatable {
+enum QuestionKind: Equatable, Sendable {
     case grooming
     case meal
     case transport

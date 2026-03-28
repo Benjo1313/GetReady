@@ -26,7 +26,7 @@ struct QuestionOption: Identifiable, Equatable {
 
 struct QuestionAnswer: Equatable {
     let questionID: UUID
-    let questionText: String
+    let questionText: String  // forwarded to AI for context; not used for runtime classification
     let selectedOptionLabel: String
     let questionKind: QuestionKind
 }
