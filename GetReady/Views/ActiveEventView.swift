@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ActiveEventView: View {
     let event: Event
@@ -18,6 +19,7 @@ struct ActiveEventView: View {
             }
             checkpointsSection
         }
+        .animation(.easeInOut(duration: 0.3), value: vm.isComplete)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -51,6 +53,7 @@ struct ActiveEventView: View {
                 .foregroundStyle(.green)
                 .font(.subheadline.weight(.medium))
         }
+        .transition(.opacity.combined(with: .scale))
     }
 
     // MARK: - Checkpoint List
@@ -59,7 +62,10 @@ struct ActiveEventView: View {
         Section("All tasks") {
             ForEach(vm.sortedCheckpoints) { checkpoint in
                 CheckpointRow(checkpoint: checkpoint) {
-                    vm.toggle(checkpoint)
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
+                        vm.toggle(checkpoint)
+                    }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
             }
         }
@@ -78,6 +84,7 @@ private struct CheckpointRow: View {
                 Image(systemName: checkpoint.isCompleted ? "checkmark.circle.fill" : "circle")
                     .font(.title3)
                     .foregroundStyle(checkpoint.isCompleted ? .green : .secondary)
+                    .symbolEffect(.bounce, value: checkpoint.isCompleted)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(checkpoint.name)
