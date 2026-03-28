@@ -189,7 +189,7 @@ struct CreateEventViewModelTests {
         let vm = CreateEventViewModel()
         vm.destination = ""
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
-        let service = TravelService(client: MockTravelClient(stubbedMinutes: 45, stubbedError: nil))
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 45))
 
         let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
 
@@ -202,7 +202,7 @@ struct CreateEventViewModelTests {
         let vm = CreateEventViewModel()
         vm.destination = "   "
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
-        let service = TravelService(client: MockTravelClient(stubbedMinutes: 45, stubbedError: nil))
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 45))
 
         let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
 
@@ -215,7 +215,7 @@ struct CreateEventViewModelTests {
         let vm = CreateEventViewModel()
         vm.destination = "123 Main St"
         let tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 15)]
-        let service = TravelService(client: MockTravelClient(stubbedMinutes: 30, stubbedError: nil))
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 30))
 
         let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
 
@@ -230,7 +230,7 @@ struct CreateEventViewModelTests {
             TaskDefinition(name: "Get dressed", defaultDurationMinutes: 15),
             TaskDefinition(name: "Travel", defaultDurationMinutes: 20),
         ]
-        let service = TravelService(client: MockTravelClient(stubbedMinutes: 35, stubbedError: nil))
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 35))
 
         let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
 
@@ -244,7 +244,7 @@ struct CreateEventViewModelTests {
         let vm = CreateEventViewModel()
         vm.destination = "Heathrow Airport"
         let tasks = [TaskDefinition(name: "Travel to airport", defaultDurationMinutes: 45)]
-        let service = TravelService(client: MockTravelClient(stubbedMinutes: 52, stubbedError: nil))
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 52))
 
         let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
 
@@ -276,10 +276,67 @@ struct CreateEventViewModelTests {
         #expect(vm.travelWarning != nil)
 
         // Second call succeeds — travelWarning should be cleared
-        let successService = TravelService(client: MockTravelClient(stubbedMinutes: 30, stubbedError: nil))
+        let successService = TravelService(client: MockTravelClient(stubbedMinutes: 30))
         let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: successService)
         #expect(result[0].defaultDurationMinutes == 30)
         #expect(vm.travelWarning == nil)
+    }
+
+    @Test("applyTravelETA passes automobile mode for Driving answer")
+    func applyETAPassesAutomobileMode() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "123 Main St"
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you getting there?",
+            selectedOptionLabel: "Driving (~20 min)",
+            questionKind: .transport
+        )]
+        let client = MockTravelClient(stubbedMinutes: 30)
+        let service = TravelService(client: client)
+
+        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service)
+
+        #expect(client.capturedModes == [.automobile])
+    }
+
+    @Test("applyTravelETA passes transit mode for Public transit answer")
+    func applyETAPassesTransitMode() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "123 Main St"
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you commuting?",
+            selectedOptionLabel: "Public transit (~30 min)",
+            questionKind: .transport
+        )]
+        let client = MockTravelClient(stubbedMinutes: 30)
+        let service = TravelService(client: client)
+
+        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service)
+
+        #expect(client.capturedModes == [.transit])
+    }
+
+    @Test("applyTravelETA passes walking mode for Walking answer")
+    func applyETAPassesWalkingMode() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "123 Main St"
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you getting there?",
+            selectedOptionLabel: "Walking (~15 min)",
+            questionKind: .transport
+        )]
+        let client = MockTravelClient(stubbedMinutes: 30)
+        let service = TravelService(client: client)
+
+        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service)
+
+        #expect(client.capturedModes == [.walking])
     }
 
     // MARK: - transportMode

@@ -5,11 +5,20 @@ import MapKit
 
 // MockTravelClient is used here and in CreateEventViewModelTests.swift.
 // Both files are in the same test target so this compiles fine.
-struct MockTravelClient: TravelClient {
+final class MockTravelClient: TravelClient, @unchecked Sendable {
     var stubbedMinutes: Int
     var stubbedError: Error?
+    private(set) var capturedModes: [MKDirectionsTransportType] = []
+    private(set) var capturedDestinations: [String] = []
+
+    init(stubbedMinutes: Int, stubbedError: Error? = nil) {
+        self.stubbedMinutes = stubbedMinutes
+        self.stubbedError = stubbedError
+    }
 
     func eta(to destination: String, mode: MKDirectionsTransportType) async throws -> Int {
+        capturedDestinations.append(destination)
+        capturedModes.append(mode)
         if let error = stubbedError { throw error }
         return stubbedMinutes
     }
@@ -20,7 +29,7 @@ struct TravelServiceTests {
 
     @Test("eta returns value from client")
     func etaReturnsClientValue() async throws {
-        let client = MockTravelClient(stubbedMinutes: 42, stubbedError: nil)
+        let client = MockTravelClient(stubbedMinutes: 42)
         let service = TravelService(client: client)
         let result = try await service.eta(to: "123 Main St", mode: .automobile)
         #expect(result == 42)
