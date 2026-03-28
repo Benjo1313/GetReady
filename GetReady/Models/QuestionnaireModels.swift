@@ -4,11 +4,13 @@ struct QuestionnaireQuestion: Identifiable, Equatable {
     let id: UUID
     let text: String
     let options: [QuestionOption]
+    let kind: QuestionKind
 
-    init(text: String, options: [QuestionOption]) {
+    init(text: String, options: [QuestionOption], kind: QuestionKind = .general) {
         self.id = UUID()
         self.text = text
         self.options = options
+        self.kind = kind
     }
 }
 
@@ -26,4 +28,5 @@ struct QuestionAnswer: Equatable {
     let questionID: UUID
     let questionText: String
     let selectedOptionLabel: String
+    let questionKind: QuestionKind
 }

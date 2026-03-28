@@ -26,7 +26,8 @@ final class QuestionnaireViewModel {
             return QuestionAnswer(
                 questionID: question.id,
                 questionText: question.text,
-                selectedOptionLabel: option.label
+                selectedOptionLabel: option.label,
+                questionKind: question.kind
             )
         }
     }

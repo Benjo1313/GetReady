@@ -289,7 +289,8 @@ struct CreateEventViewModelTests {
         let answers = [QuestionAnswer(
             questionID: UUID(),
             questionText: "How are you getting there?",
-            selectedOptionLabel: "Driving (~20 min)"
+            selectedOptionLabel: "Driving (~20 min)",
+            questionKind: .transport
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
     }
@@ -299,7 +300,8 @@ struct CreateEventViewModelTests {
         let answers = [QuestionAnswer(
             questionID: UUID(),
             questionText: "How are you getting there?",
-            selectedOptionLabel: "Rideshare (~25 min)"
+            selectedOptionLabel: "Rideshare (~25 min)",
+            questionKind: .transport
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
     }
@@ -309,7 +311,8 @@ struct CreateEventViewModelTests {
         let answers = [QuestionAnswer(
             questionID: UUID(),
             questionText: "How are you getting to the airport?",
-            selectedOptionLabel: "Driving / being dropped off (~45 min)"
+            selectedOptionLabel: "Driving / being dropped off (~45 min)",
+            questionKind: .transport
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
     }
@@ -319,7 +322,8 @@ struct CreateEventViewModelTests {
         let answers = [QuestionAnswer(
             questionID: UUID(),
             questionText: "How are you getting there?",
-            selectedOptionLabel: "Walking (~15 min)"
+            selectedOptionLabel: "Walking (~15 min)",
+            questionKind: .transport
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .walking)
     }
@@ -329,7 +333,8 @@ struct CreateEventViewModelTests {
         let answers = [QuestionAnswer(
             questionID: UUID(),
             questionText: "How are you commuting?",
-            selectedOptionLabel: "Walking or cycling (~20 min)"
+            selectedOptionLabel: "Walking or cycling (~20 min)",
+            questionKind: .transport
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .walking)
     }
@@ -339,7 +344,8 @@ struct CreateEventViewModelTests {
         let answers = [QuestionAnswer(
             questionID: UUID(),
             questionText: "How are you commuting?",
-            selectedOptionLabel: "Public transit (~30 min)"
+            selectedOptionLabel: "Public transit (~30 min)",
+            questionKind: .transport
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .transit)
     }
@@ -349,7 +355,8 @@ struct CreateEventViewModelTests {
         let answers = [QuestionAnswer(
             questionID: UUID(),
             questionText: "Will you shower?",
-            selectedOptionLabel: "Yes (~15 min)"
+            selectedOptionLabel: "Yes (~15 min)",
+            questionKind: .grooming
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
     }

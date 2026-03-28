@@ -51,7 +51,7 @@ struct AIServiceTests {
         let tasks = try await service.buildTaskList(
             templateName: "Going Out",
             defaultTasks: [TaskDefinition(name: "Shower", defaultDurationMinutes: 20)],
-            answers: [QuestionAnswer(questionID: UUID(), questionText: "Shower?", selectedOptionLabel: "Yes")]
+            answers: [QuestionAnswer(questionID: UUID(), questionText: "Shower?", selectedOptionLabel: "Yes", questionKind: .grooming)]
         )
 
         #expect(tasks.count == 2)

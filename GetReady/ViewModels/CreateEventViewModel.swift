@@ -78,10 +78,9 @@ final class CreateEventViewModel {
     }
 
     static func transportMode(from answers: [QuestionAnswer]) -> MKDirectionsTransportType {
-        let travelKeywords = ["getting there", "commuting", "getting to the airport"]
-        guard let answer = answers.first(where: { a in
-            travelKeywords.contains(where: { a.questionText.lowercased().contains($0) })
-        }) else { return .automobile }
+        guard let answer = answers.first(where: { $0.questionKind == .transport }) else {
+            return .automobile
+        }
 
         let label = answer.selectedOptionLabel.lowercased()
         // MapKit has no .cycling transport type; .walking is the closest available fallback.
