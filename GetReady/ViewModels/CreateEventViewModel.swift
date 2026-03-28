@@ -1,5 +1,6 @@
 import SwiftData
 import Foundation
+import MapKit
 import Observation
 
 @Observable
@@ -46,5 +47,44 @@ final class CreateEventViewModel {
         }
 
         try await alarmService.scheduleAlarms(for: scheduled, eventId: event.id)
+    }
+
+    // MARK: - Travel ETA
+
+    func applyTravelETA(
+        tasks: [TaskDefinition],
+        answers: [QuestionAnswer],
+        travelService: TravelService
+    ) async -> [TaskDefinition] {
+        let trimmed = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return tasks }
+
+        let travelTaskNames: Set<String> = ["Travel", "Travel to airport"]
+        guard let travelIndex = tasks.firstIndex(where: { travelTaskNames.contains($0.name) }) else {
+            return tasks
+        }
+
+        let mode = Self.transportMode(from: answers)
+        do {
+            let minutes = try await travelService.eta(to: trimmed, mode: mode)
+            var updated = tasks
+            updated[travelIndex].defaultDurationMinutes = minutes
+            return updated
+        } catch {
+            travelWarning = "Couldn't get live travel time — using estimated duration instead."
+            return tasks
+        }
+    }
+
+    static func transportMode(from answers: [QuestionAnswer]) -> MKDirectionsTransportType {
+        let travelKeywords = ["getting there", "commuting", "getting to the airport"]
+        guard let answer = answers.first(where: { a in
+            travelKeywords.contains(where: { a.questionText.lowercased().contains($0) })
+        }) else { return .automobile }
+
+        let label = answer.selectedOptionLabel.lowercased()
+        if label.contains("walking") || label.contains("cycling") { return .walking }
+        if label.contains("transit") { return .transit }
+        return .automobile
     }
 }

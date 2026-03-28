@@ -1,5 +1,6 @@
 import Testing
 import Foundation
+import MapKit
 import SwiftData
 @testable import GetReady
 
@@ -179,5 +180,158 @@ struct CreateEventViewModelTests {
 
         let events = try context.fetch(FetchDescriptor<Event>())
         #expect(events[0].location == nil)
+    }
+
+    // MARK: - applyTravelETA
+
+    @Test("applyTravelETA skips when destination is empty")
+    func applyETASkipsEmptyDestination() async {
+        let vm = CreateEventViewModel()
+        vm.destination = ""
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 45, stubbedError: nil))
+
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+
+        #expect(result[0].defaultDurationMinutes == 20)
+        #expect(vm.travelWarning == nil)
+    }
+
+    @Test("applyTravelETA skips when destination is whitespace only")
+    func applyETASkipsWhitespaceDestination() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "   "
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 45, stubbedError: nil))
+
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+
+        #expect(result[0].defaultDurationMinutes == 20)
+    }
+
+    @Test("applyTravelETA skips when no travel task present")
+    func applyETASkipsNoTravelTask() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "123 Main St"
+        let tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 15)]
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 30, stubbedError: nil))
+
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+
+        #expect(result[0].defaultDurationMinutes == 15)
+    }
+
+    @Test("applyTravelETA updates Travel task duration with ETA")
+    func applyETAUpdatesTravelTask() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "123 Main St"
+        let tasks = [
+            TaskDefinition(name: "Get dressed", defaultDurationMinutes: 15),
+            TaskDefinition(name: "Travel", defaultDurationMinutes: 20),
+        ]
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 35, stubbedError: nil))
+
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+
+        #expect(result[0].defaultDurationMinutes == 15) // unchanged
+        #expect(result[1].defaultDurationMinutes == 35) // updated to ETA
+        #expect(vm.travelWarning == nil)
+    }
+
+    @Test("applyTravelETA updates Travel to airport task duration with ETA")
+    func applyETAUpdatesTravelToAirportTask() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "Heathrow Airport"
+        let tasks = [TaskDefinition(name: "Travel to airport", defaultDurationMinutes: 45)]
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 52, stubbedError: nil))
+
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+
+        #expect(result[0].defaultDurationMinutes == 52)
+    }
+
+    @Test("applyTravelETA falls back to original duration and sets warning on error")
+    func applyETAFallsBackOnError() async {
+        let vm = CreateEventViewModel()
+        vm.destination = "Nonexistent Place"
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.geocodingFailed))
+
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+
+        #expect(result[0].defaultDurationMinutes == 20) // unchanged — fell back to AI estimate
+        #expect(vm.travelWarning != nil)
+    }
+
+    // MARK: - transportMode
+
+    @Test("transportMode returns automobile for Driving answer")
+    func transportModeDriving() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you getting there?",
+            selectedOptionLabel: "Driving (~20 min)"
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
+    }
+
+    @Test("transportMode returns automobile for Rideshare answer")
+    func transportModeRideshare() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you getting there?",
+            selectedOptionLabel: "Rideshare (~25 min)"
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
+    }
+
+    @Test("transportMode returns automobile for dropped-off answer")
+    func transportModeDroppedOff() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you getting to the airport?",
+            selectedOptionLabel: "Driving / being dropped off (~45 min)"
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
+    }
+
+    @Test("transportMode returns walking for Walking answer")
+    func transportModeWalking() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you getting there?",
+            selectedOptionLabel: "Walking (~15 min)"
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .walking)
+    }
+
+    @Test("transportMode returns walking for cycling answer")
+    func transportModeCycling() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you commuting?",
+            selectedOptionLabel: "Walking or cycling (~20 min)"
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .walking)
+    }
+
+    @Test("transportMode returns transit for Public transit answer")
+    func transportModeTransit() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "How are you commuting?",
+            selectedOptionLabel: "Public transit (~30 min)"
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .transit)
+    }
+
+    @Test("transportMode defaults to automobile when no travel question answered")
+    func transportModeDefault() {
+        let answers = [QuestionAnswer(
+            questionID: UUID(),
+            questionText: "Will you shower?",
+            selectedOptionLabel: "Yes (~15 min)"
+        )]
+        #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
     }
 }
