@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftData
+import UIKit
 
 struct CreateEventView: View {
     @Environment(\.modelContext) private var modelContext
