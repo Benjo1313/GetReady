@@ -8,13 +8,18 @@ final class Event {
     var arrivalTime: Date
     var createdAt: Date
     var location: String?
+    var latitude: Double?
+    var longitude: Double?
     @Relationship(deleteRule: .cascade) var checkpoints: [Checkpoint]
 
-    init(name: String, arrivalTime: Date, location: String? = nil) {
+    init(name: String, arrivalTime: Date, location: String? = nil,
+         latitude: Double? = nil, longitude: Double? = nil) {
         self.id = UUID()
         self.name = name
         self.arrivalTime = arrivalTime
         self.location = location
+        self.latitude = latitude
+        self.longitude = longitude
         self.createdAt = Date()
         self.checkpoints = []
     }

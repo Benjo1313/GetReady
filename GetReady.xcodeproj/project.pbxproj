@@ -11,6 +11,7 @@
 		0C998D130E6A932A76CB8314 /* TravelServiceEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D0371DB8B751CD11DF4F2A /* TravelServiceEnvironment.swift */; };
 		11DF2BE4BB0BB9165A39C0CF /* AlarmService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CA1BE155B51DA7B950DAB02 /* AlarmService.swift */; };
 		2D1E6C6E04F661DF3EB9CA44 /* Secrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7C27165589401CB01BE314 /* Secrets.swift */; };
+		2EB4275CC9A25FB11134E5ED /* LiveActivityManagerEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9034167E8EAB6C5324EE21C /* LiveActivityManagerEnvironment.swift */; };
 		2F4299FE79632AE693E2181E /* CreateEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BCAB8A58CA88C083E62963 /* CreateEventView.swift */; };
 		3B3DF5A8C275AE919A4C2804 /* ScheduleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B16E7E777BCD1E4B2C3388 /* ScheduleEngine.swift */; };
 		4BDEE5AB481CF15AC56B1B21 /* CreateEventViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2D16823291EEDEAB046DC08 /* CreateEventViewModelTests.swift */; };
@@ -19,8 +20,11 @@
 		51A9BDDABD332AABE3E18C19 /* QuestionnaireModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F837CAA12B4D0CD217F3CEF2 /* QuestionnaireModelsTests.swift */; };
 		5656B1DB0DC8D5AA44396994 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372426976EDB259644BBE44F /* ContentView.swift */; };
 		57B0926A64C8C8FBB388FC50 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D44F85E07991606EF6964B /* HomeView.swift */; };
+		59FFEF1A0CE670BA5FDBD72C /* GetReadyWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A5FE345EA3743C2A5CE855A /* GetReadyWidgetBundle.swift */; };
+		607A6A752E8F5CF58E73431F /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB06E3D5AF62EEA83BB245A /* LiveActivityManager.swift */; };
 		648FFF9197C34E550780B4BC /* ActiveEventViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 789BC52FDDD3E29512DFB020 /* ActiveEventViewModel.swift */; };
 		70E94802D0BDF31E4EE5B135 /* TravelService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 159ACC62E6E7058088C83B1C /* TravelService.swift */; };
+		7360EB654D664FB692087806 /* GetReadyAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988DE3D81A29E3E85B7FC5F /* GetReadyAttributes.swift */; };
 		7B48AEBE9086E9ED90E2EF82 /* AIServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29E476123547C6A4DA75C0B1 /* AIServiceTests.swift */; };
 		7E23121AFB7FCFAB5475D022 /* Checkpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A86972B33E3F898C8DA9946 /* Checkpoint.swift */; };
 		7F743D2817863D1DD9D17BC9 /* BuiltInTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF100B6EEF8741C789B226F /* BuiltInTemplates.swift */; };
@@ -29,8 +33,10 @@
 		A7F4DD73A24D82EB2982909B /* QuestionKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8908E708BCCA9F732F29D405 /* QuestionKind.swift */; };
 		A9F710FD7BAE39CC341B6DE1 /* ActiveEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6E258514C94EC8BE5E4940 /* ActiveEventView.swift */; };
 		AB0E9B4BA7F6CACBBA993E9F /* ActiveEventViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 85DFE589BDF6EE51BDDF2C84 /* ActiveEventViewModelTests.swift */; };
+		AEA44CECFFE47CFCEC35A22F /* GetReadyLiveActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8FABB09933133CAEAF980F06 /* GetReadyLiveActivity.swift */; };
 		BEBB7D49313DCB8E7E5F5FC7 /* TravelServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8848EE357426A76A8478EBF /* TravelServiceTests.swift */; };
 		BFB4552AE551DEC14F2D4608 /* AIService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0D3C67C2A8143C89485ACA9 /* AIService.swift */; };
+		C12DBDF5601D1E093135F12F /* LiveActivityManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 393E624EB3156D408D98C00B /* LiveActivityManagerTests.swift */; };
 		C6A32B9F35B9F04EE2F6BC19 /* CreateEventViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8A7C4657DCB9D6422E0DB4 /* CreateEventViewModel.swift */; };
 		CABCF8665BBC36EF267A36C9 /* SwiftData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EB3898709F78366BB94B2E4C /* SwiftData.framework */; };
 		D9B91CAD75797A9A6A113E4F /* AlarmServiceEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE9B4994E6E963148C731EA /* AlarmServiceEnvironment.swift */; };
@@ -42,6 +48,7 @@
 		E9B85C7F2EA5B07F60262565 /* QuestionnaireStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B96F669A432B6270F4F6F9 /* QuestionnaireStep.swift */; };
 		EF5986E258562F03C3A277DB /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB72987E143B82B9C0C9A1C /* Event.swift */; };
 		F1E6614E5C9077A9D4857625 /* Secrets.swift.example in Resources */ = {isa = PBXBuildFile; fileRef = A37D358A8E31AF569F30FE5C /* Secrets.swift.example */; };
+		F4431862527F0AB0982C8240 /* GetReadyAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988DE3D81A29E3E85B7FC5F /* GetReadyAttributes.swift */; };
 		FA660532BC6247FB7C0B867E /* QuestionnaireModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C8B42290C1CD51DA6C5B57 /* QuestionnaireModels.swift */; };
 		FB00FC65325894EFEECAE7AE /* QuestionnaireQuestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D7DDF55A40DF238027AA99 /* QuestionnaireQuestionsTests.swift */; };
 /* End PBXBuildFile section */
@@ -65,6 +72,8 @@
 		2840203252000E11AD08D9C6 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		29E476123547C6A4DA75C0B1 /* AIServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceTests.swift; sourceTree = "<group>"; };
 		372426976EDB259644BBE44F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		393E624EB3156D408D98C00B /* LiveActivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManagerTests.swift; sourceTree = "<group>"; };
+		3A5FE345EA3743C2A5CE855A /* GetReadyWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyWidgetBundle.swift; sourceTree = "<group>"; };
 		3BF100B6EEF8741C789B226F /* BuiltInTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInTemplates.swift; sourceTree = "<group>"; };
 		3F4FECDFBCF02A611B667A8D /* ScheduleEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEngineTests.swift; sourceTree = "<group>"; };
 		43446AFFAFAB85D630129C70 /* GetReadyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyApp.swift; sourceTree = "<group>"; };
@@ -76,16 +85,20 @@
 		8908E708BCCA9F732F29D405 /* QuestionKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionKind.swift; sourceTree = "<group>"; };
 		8B88E99206E702CBA8F478F4 /* GetReadyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GetReadyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8CA1BE155B51DA7B950DAB02 /* AlarmService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmService.swift; sourceTree = "<group>"; };
+		8FABB09933133CAEAF980F06 /* GetReadyLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyLiveActivity.swift; sourceTree = "<group>"; };
 		90D0371DB8B751CD11DF4F2A /* TravelServiceEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelServiceEnvironment.swift; sourceTree = "<group>"; };
 		90E6124935786BEABDCB2BDA /* QuestionnaireViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireViewModel.swift; sourceTree = "<group>"; };
 		A0D3C67C2A8143C89485ACA9 /* AIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIService.swift; sourceTree = "<group>"; };
 		A37D358A8E31AF569F30FE5C /* Secrets.swift.example */ = {isa = PBXFileReference; path = Secrets.swift.example; sourceTree = "<group>"; };
 		A7A9A7E890040DA5E12B113B /* QuestionnaireViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireViewModelTests.swift; sourceTree = "<group>"; };
 		A8D44F85E07991606EF6964B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
+		A9034167E8EAB6C5324EE21C /* LiveActivityManagerEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManagerEnvironment.swift; sourceTree = "<group>"; };
 		AB6E258514C94EC8BE5E4940 /* ActiveEventView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveEventView.swift; sourceTree = "<group>"; };
 		AFD1F49930CFCCB13B6E7F76 /* Template.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Template.swift; sourceTree = "<group>"; };
+		B988DE3D81A29E3E85B7FC5F /* GetReadyAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyAttributes.swift; sourceTree = "<group>"; };
 		C7BCAB8A58CA88C083E62963 /* CreateEventView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateEventView.swift; sourceTree = "<group>"; };
 		CD7C27165589401CB01BE314 /* Secrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secrets.swift; sourceTree = "<group>"; };
+		CEB06E3D5AF62EEA83BB245A /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
 		D8848EE357426A76A8478EBF /* TravelServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelServiceTests.swift; sourceTree = "<group>"; };
 		DAE9B4994E6E963148C731EA /* AlarmServiceEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmServiceEnvironment.swift; sourceTree = "<group>"; };
 		E2B16E7E777BCD1E4B2C3388 /* ScheduleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEngine.swift; sourceTree = "<group>"; };
@@ -96,6 +109,7 @@
 		ED8FBD18BC7340131D6AD6C2 /* AIServiceEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceEnvironment.swift; sourceTree = "<group>"; };
 		F837CAA12B4D0CD217F3CEF2 /* QuestionnaireModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireModelsTests.swift; sourceTree = "<group>"; };
 		F9B9BE328F14BB87BBDFDFD3 /* QuestionnaireQuestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireQuestions.swift; sourceTree = "<group>"; };
+		FF5051CB04C84FFF880ADFFF /* GetReadyWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GetReadyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -132,11 +146,20 @@
 			name = Frameworks;
 			sourceTree = "<group>";
 		};
+		46347BBF74F8E5A2DD65EE64 /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				B988DE3D81A29E3E85B7FC5F /* GetReadyAttributes.swift */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
 		46471BA9DE8A30324EA21771 /* Services */ = {
 			isa = PBXGroup;
 			children = (
 				A0D3C67C2A8143C89485ACA9 /* AIService.swift */,
 				8CA1BE155B51DA7B950DAB02 /* AlarmService.swift */,
+				CEB06E3D5AF62EEA83BB245A /* LiveActivityManager.swift */,
 				E2B16E7E777BCD1E4B2C3388 /* ScheduleEngine.swift */,
 				159ACC62E6E7058088C83B1C /* TravelService.swift */,
 			);
@@ -188,6 +211,15 @@
 			path = Models;
 			sourceTree = "<group>";
 		};
+		B33BDD3F296881F518406E5B /* GetReadyWidget */ = {
+			isa = PBXGroup;
+			children = (
+				8FABB09933133CAEAF980F06 /* GetReadyLiveActivity.swift */,
+				3A5FE345EA3743C2A5CE855A /* GetReadyWidgetBundle.swift */,
+			);
+			path = GetReadyWidget;
+			sourceTree = "<group>";
+		};
 		BF6B62446ACC849177E16BDA /* Config */ = {
 			isa = PBXGroup;
 			children = (
@@ -204,6 +236,7 @@
 				DAE9B4994E6E963148C731EA /* AlarmServiceEnvironment.swift */,
 				372426976EDB259644BBE44F /* ContentView.swift */,
 				43446AFFAFAB85D630129C70 /* GetReadyApp.swift */,
+				A9034167E8EAB6C5324EE21C /* LiveActivityManagerEnvironment.swift */,
 				90D0371DB8B751CD11DF4F2A /* TravelServiceEnvironment.swift */,
 			);
 			path = App;
@@ -214,6 +247,7 @@
 			children = (
 				78F3F04081CD9929727E97C2 /* GetReady.app */,
 				8B88E99206E702CBA8F478F4 /* GetReadyTests.xctest */,
+				FF5051CB04C84FFF880ADFFF /* GetReadyWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -223,6 +257,8 @@
 			children = (
 				6B73970C82B1026B87AD817F /* GetReady */,
 				F701E6290D7E05FCA5BF224D /* GetReadyTests */,
+				B33BDD3F296881F518406E5B /* GetReadyWidget */,
+				46347BBF74F8E5A2DD65EE64 /* Shared */,
 				2FCAAEDC7A7E416F66144C92 /* Frameworks */,
 				CC77A724CA484A6971D072D2 /* Products */,
 			);
@@ -235,6 +271,7 @@
 				29E476123547C6A4DA75C0B1 /* AIServiceTests.swift */,
 				E80C0D1D1684A23170729B4C /* AlarmServiceTests.swift */,
 				E2D16823291EEDEAB046DC08 /* CreateEventViewModelTests.swift */,
+				393E624EB3156D408D98C00B /* LiveActivityManagerTests.swift */,
 				F837CAA12B4D0CD217F3CEF2 /* QuestionnaireModelsTests.swift */,
 				23D7DDF55A40DF238027AA99 /* QuestionnaireQuestionsTests.swift */,
 				A7A9A7E890040DA5E12B113B /* QuestionnaireViewModelTests.swift */,
@@ -284,6 +321,23 @@
 			productReference = 78F3F04081CD9929727E97C2 /* GetReady.app */;
 			productType = "com.apple.product-type.application";
 		};
+		937601282F206C13331527C8 /* GetReadyWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7F804F3FE5EBD363190EED2C /* Build configuration list for PBXNativeTarget "GetReadyWidget" */;
+			buildPhases = (
+				262F801E491406A4A7ED8AA2 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = GetReadyWidget;
+			packageProductDependencies = (
+			);
+			productName = GetReadyWidget;
+			productReference = FF5051CB04C84FFF880ADFFF /* GetReadyWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -311,6 +365,7 @@
 			targets = (
 				804A9E4260FE70E78BFE69A8 /* GetReady */,
 				49768D04618331D5275EC5AD /* GetReadyTests */,
+				937601282F206C13331527C8 /* GetReadyWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -327,6 +382,16 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		262F801E491406A4A7ED8AA2 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7360EB654D664FB692087806 /* GetReadyAttributes.swift in Sources */,
+				AEA44CECFFE47CFCEC35A22F /* GetReadyLiveActivity.swift in Sources */,
+				59FFEF1A0CE670BA5FDBD72C /* GetReadyWidgetBundle.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		3AD9388C1AE1ED934801B8D6 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -344,7 +409,10 @@
 				C6A32B9F35B9F04EE2F6BC19 /* CreateEventViewModel.swift in Sources */,
 				EF5986E258562F03C3A277DB /* Event.swift in Sources */,
 				50787322EE012D51946432EF /* GetReadyApp.swift in Sources */,
+				F4431862527F0AB0982C8240 /* GetReadyAttributes.swift in Sources */,
 				57B0926A64C8C8FBB388FC50 /* HomeView.swift in Sources */,
+				607A6A752E8F5CF58E73431F /* LiveActivityManager.swift in Sources */,
+				2EB4275CC9A25FB11134E5ED /* LiveActivityManagerEnvironment.swift in Sources */,
 				E469C7BD2AF9C3C6384A76B8 /* OnboardingView.swift in Sources */,
 				A7F4DD73A24D82EB2982909B /* QuestionKind.swift in Sources */,
 				FA660532BC6247FB7C0B867E /* QuestionnaireModels.swift in Sources */,
@@ -367,6 +435,7 @@
 				AB0E9B4BA7F6CACBBA993E9F /* ActiveEventViewModelTests.swift in Sources */,
 				DF15AACB1A40D2F43897FC4A /* AlarmServiceTests.swift in Sources */,
 				4BDEE5AB481CF15AC56B1B21 /* CreateEventViewModelTests.swift in Sources */,
+				C12DBDF5601D1E093135F12F /* LiveActivityManagerTests.swift in Sources */,
 				51A9BDDABD332AABE3E18C19 /* QuestionnaireModelsTests.swift in Sources */,
 				FB00FC65325894EFEECAE7AE /* QuestionnaireQuestionsTests.swift in Sources */,
 				E1EAA6FF46212868788BB26E /* QuestionnaireViewModelTests.swift in Sources */,
@@ -402,6 +471,42 @@
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/GetReady.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GetReady";
 			};
 			name = Debug;
+		};
+		470235BEA31A044721AF0FEC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.benkaul.GetReady.GetReadyWidget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		568D22FD4820098E29FF6744 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier = "com.apple.widgetkit-extension";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.benkaul.GetReady.GetReadyWidget;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
 		};
 		5FAD07C7589C64ADA127B74F /* Release */ = {
 			isa = XCBuildConfiguration;
@@ -548,6 +653,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -568,6 +674,7 @@
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -589,6 +696,15 @@
 			buildConfigurations = (
 				93E1EA4774B92F1FE20CE35D /* Debug */,
 				5FAD07C7589C64ADA127B74F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7F804F3FE5EBD363190EED2C /* Build configuration list for PBXNativeTarget "GetReadyWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				470235BEA31A044721AF0FEC /* Debug */,
+				568D22FD4820098E29FF6744 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;

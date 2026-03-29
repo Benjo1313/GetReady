@@ -12,6 +12,8 @@ final class CreateEventViewModel {
     var eventName: String = ""
     var arrivalTime: Date = Calendar.current.date(byAdding: .hour, value: 2, to: .now) ?? .now
     var destination: String = ""
+    var destinationLatitude: Double? = nil
+    var destinationLongitude: Double? = nil
     var tasks: [TaskDefinition] = []
     var selectedTemplate: BuiltInTemplates.Entry? = nil
     var travelWarning: String? = nil
@@ -35,7 +37,9 @@ final class CreateEventViewModel {
         let event = Event(
             name: eventName,
             arrivalTime: arrivalTime,
-            location: trimmedDestination.isEmpty ? nil : trimmedDestination
+            location: trimmedDestination.isEmpty ? nil : trimmedDestination,
+            latitude: destinationLatitude,
+            longitude: destinationLongitude
         )
         context.insert(event)
 

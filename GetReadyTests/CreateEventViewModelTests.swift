@@ -441,4 +441,43 @@ struct CreateEventViewModelTests {
         )]
         #expect(CreateEventViewModel.transportMode(from: answers) == .automobile)
     }
+
+    @Test("createEvent stores coordinates on event when latitude and longitude are set")
+    func createEventStoresCoordinates() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Airport Run"
+        vm.arrivalTime = Date().addingTimeInterval(7200)
+        vm.destination = "JFK Airport, Queens, NY"
+        vm.destinationLatitude = 40.6413
+        vm.destinationLongitude = -73.7781
+        vm.tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 30)]
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events[0].latitude == 40.6413)
+        #expect(events[0].longitude == -73.7781)
+    }
+
+    @Test("createEvent stores nil coordinates when no destination selected")
+    func createEventStoresNilCoordinates() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Night Out"
+        vm.arrivalTime = Date().addingTimeInterval(7200)
+        vm.tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 10)]
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events[0].latitude == nil)
+        #expect(events[0].longitude == nil)
+    }
 }
