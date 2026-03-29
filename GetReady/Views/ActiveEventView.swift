@@ -38,7 +38,10 @@ struct ActiveEventView: View {
         .task {
             await autoStartLiveActivityIfNeeded()
         }
-        .alert("Live Activity", isPresented: .constant(liveActivityError != nil)) {
+        .alert("Live Activity", isPresented: Binding(
+            get: { liveActivityError != nil },
+            set: { if !$0 { liveActivityError = nil } }
+        )) {
             Button("OK") { liveActivityError = nil }
         } message: {
             if let error = liveActivityError {
@@ -143,11 +146,13 @@ struct ActiveEventView: View {
             await liveActivityManager.end()
             return
         }
-        try? await Task.sleep(for: .seconds(delay))
-        if !Task.isCancelled {
-            await liveActivityManager.end()
-            liveActivityStarted = false
+        do {
+            try await Task.sleep(for: .seconds(delay))
+        } catch {
+            return // task was cancelled (view dismissed)
         }
+        await liveActivityManager.end()
+        liveActivityStarted = false
     }
 }
 
