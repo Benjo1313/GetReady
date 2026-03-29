@@ -28,13 +28,9 @@ final class ActiveEventViewModel {
     // MARK: - Live Activity
 
     func startLiveActivity(manager: LiveActivityManager) async throws {
-        guard let current = nextCheckpoint else { return }
         let sorted = sortedCheckpoints
-        let currentIndex = sorted.firstIndex(where: { $0.id == current.id })
-        let next = currentIndex.flatMap { idx in
-            let nextIdx = sorted.index(after: idx)
-            return nextIdx < sorted.endIndex ? sorted[nextIdx] : nil
-        }
+        guard let current = sorted.first(where: { !$0.isCompleted }) else { return }
+        let next = checkpoint(after: current, in: sorted)
 
         let state = GetReadyAttributes.ContentState(
             currentCheckpointName: current.name,
@@ -48,22 +44,15 @@ final class ActiveEventViewModel {
     func toggleAndUpdate(_ checkpoint: Checkpoint, manager: LiveActivityManager) async {
         toggle(checkpoint)
 
-        if isComplete {
-            await manager.end()
-            return
-        }
-
-        guard let current = nextCheckpoint else {
+        guard !isComplete else {
             await manager.end()
             return
         }
 
         let sorted = sortedCheckpoints
-        let currentIndex = sorted.firstIndex(where: { $0.id == current.id })
-        let next = currentIndex.flatMap { idx in
-            let nextIdx = sorted.index(after: idx)
-            return nextIdx < sorted.endIndex ? sorted[nextIdx] : nil
-        }
+        // nextCheckpoint is guaranteed non-nil when isComplete is false
+        let current = nextCheckpoint!
+        let next = self.checkpoint(after: current, in: sorted)
 
         let state = GetReadyAttributes.ContentState(
             currentCheckpointName: current.name,
@@ -72,5 +61,13 @@ final class ActiveEventViewModel {
             nextCheckpointName: next?.name
         )
         await manager.update(state: state)
+    }
+
+    // MARK: - Private Helpers
+
+    private func checkpoint(after checkpoint: Checkpoint, in sorted: [Checkpoint]) -> Checkpoint? {
+        guard let idx = sorted.firstIndex(where: { $0.id == checkpoint.id }) else { return nil }
+        let nextIdx = sorted.index(after: idx)
+        return nextIdx < sorted.endIndex ? sorted[nextIdx] : nil
     }
 }
