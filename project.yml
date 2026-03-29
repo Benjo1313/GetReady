@@ -18,6 +18,7 @@ targets:
     platform: iOS
     sources:
       - path: GetReady
+      - path: Shared
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benkaul.GetReady
@@ -26,9 +27,26 @@ targets:
         MARKETING_VERSION: 1.0
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
     dependencies:
       - sdk: SwiftData.framework
       - sdk: UserNotifications.framework
+
+  GetReadyWidget:
+    type: app-extension
+    platform: iOS
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.benkaul.GetReady.GetReadyWidget
+        GENERATE_INFOPLIST_FILE: YES
+        CURRENT_PROJECT_VERSION: 1
+        MARKETING_VERSION: 1.0
+        INFOPLIST_KEY_NSExtension_NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    sources:
+      - path: GetReadyWidget
+      - path: Shared
+    dependencies:
+      - target: GetReady
 
   GetReadyTests:
     type: bundle.unit-test
