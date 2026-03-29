@@ -138,4 +138,87 @@ struct ActiveEventViewModelTests {
 
         #expect(cp.isCompleted == false)
     }
+
+    // MARK: - Live Activity Integration
+
+    @Test("startLiveActivity calls manager start with correct event data")
+    func startLiveActivityCallsManager() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let mock = MockLiveActivityClient()
+        let manager = LiveActivityManager(client: mock)
+        let vm = ActiveEventViewModel(event: event)
+
+        try await vm.startLiveActivity(manager: manager)
+
+        #expect(mock.startCalls.count == 1)
+        #expect(mock.startCalls[0].eventName == "Test Event")
+        #expect(mock.startCalls[0].state.currentCheckpointName == "Task 1")
+        #expect(mock.startCalls[0].state.nextCheckpointName == "Task 2")
+    }
+
+    @Test("toggleAndUpdate updates live activity with next checkpoint")
+    func toggleAndUpdateCallsManager() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let mock = MockLiveActivityClient()
+        let manager = LiveActivityManager(client: mock)
+        let vm = ActiveEventViewModel(event: event)
+
+        try await vm.startLiveActivity(manager: manager)
+
+        let sorted = vm.sortedCheckpoints
+        await vm.toggleAndUpdate(sorted[0], manager: manager)
+
+        #expect(mock.updateCalls.count == 1)
+        #expect(mock.updateCalls[0].currentCheckpointName == "Task 2")
+        #expect(mock.updateCalls[0].nextCheckpointName == "Task 3")
+    }
+
+    @Test("toggleAndUpdate ends live activity when all checkpoints complete")
+    func toggleAndUpdateEndsWhenComplete() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+
+        let mock = MockLiveActivityClient()
+        let manager = LiveActivityManager(client: mock)
+        let vm = ActiveEventViewModel(event: event)
+
+        try await vm.startLiveActivity(manager: manager)
+
+        let sorted = vm.sortedCheckpoints
+        await vm.toggleAndUpdate(sorted[0], manager: manager)
+        await vm.toggleAndUpdate(sorted[1], manager: manager)
+
+        #expect(mock.endCalls == 1)
+    }
+
+    @Test("toggleAndUpdate with last checkpoint has nil nextCheckpointName")
+    func toggleAndUpdateLastCheckpointHasNilNext() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let mock = MockLiveActivityClient()
+        let manager = LiveActivityManager(client: mock)
+        let vm = ActiveEventViewModel(event: event)
+
+        try await vm.startLiveActivity(manager: manager)
+
+        let sorted = vm.sortedCheckpoints
+        await vm.toggleAndUpdate(sorted[0], manager: manager)
+        await vm.toggleAndUpdate(sorted[1], manager: manager)
+        // Now current is Task 3, next is nil — but this also completes all, so end is called
+        // Verify the update before end had correct state
+        #expect(mock.updateCalls.last?.nextCheckpointName == nil)
+    }
 }
