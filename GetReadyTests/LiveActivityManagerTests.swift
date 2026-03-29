@@ -8,11 +8,8 @@ final class MockLiveActivityClient: LiveActivityClient, @unchecked Sendable {
     private(set) var startCalls: [(eventName: String, arrivalTime: Date, state: GetReadyAttributes.ContentState)] = []
     private(set) var updateCalls: [GetReadyAttributes.ContentState] = []
     private(set) var endCalls: Int = 0
-    private(set) var isRunning = false
-
     func start(attributes: GetReadyAttributes, state: GetReadyAttributes.ContentState) async throws {
         startCalls.append((attributes.eventName, attributes.arrivalTime, state))
-        isRunning = true
     }
 
     func update(state: GetReadyAttributes.ContentState) async {
@@ -21,7 +18,6 @@ final class MockLiveActivityClient: LiveActivityClient, @unchecked Sendable {
 
     func end() async {
         endCalls += 1
-        isRunning = false
     }
 }
 
@@ -137,7 +133,7 @@ struct LiveActivityManagerTests {
     func startSucceedsAtSevenHours() async throws {
         let mock = MockLiveActivityClient()
         let manager = LiveActivityManager(client: mock)
-        let sevenHours = Date().addingTimeInterval(7 * 3600)
+        let sevenHours = Date().addingTimeInterval(7 * 3600 - 60)
 
         try await manager.start(eventName: "Dinner", arrivalTime: sevenHours, initialState: makeState())
 

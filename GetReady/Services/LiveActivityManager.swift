@@ -63,14 +63,20 @@ final class SystemLiveActivityClient: LiveActivityClient, @unchecked Sendable {
     private var currentActivity: Activity<GetReadyAttributes>?
 
     func start(attributes: GetReadyAttributes, state: GetReadyAttributes.ContentState) async throws {
-        let content = ActivityContent(state: state, staleDate: nil)
+        let staleDate = state.currentCheckpointStart.addingTimeInterval(
+            TimeInterval(state.currentCheckpointDurationMinutes * 60)
+        )
+        let content = ActivityContent(state: state, staleDate: staleDate)
         let activity = try Activity.request(attributes: attributes, content: content, pushType: nil)
         currentActivity = activity
     }
 
     func update(state: GetReadyAttributes.ContentState) async {
         guard let activity = currentActivity else { return }
-        let content = ActivityContent(state: state, staleDate: nil)
+        let staleDate = state.currentCheckpointStart.addingTimeInterval(
+            TimeInterval(state.currentCheckpointDurationMinutes * 60)
+        )
+        let content = ActivityContent(state: state, staleDate: staleDate)
         await activity.update(content)
     }
 

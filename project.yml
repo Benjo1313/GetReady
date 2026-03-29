@@ -45,8 +45,6 @@ targets:
     sources:
       - path: GetReadyWidget
       - path: Shared
-    dependencies:
-      - target: GetReady
 
   GetReadyTests:
     type: bundle.unit-test

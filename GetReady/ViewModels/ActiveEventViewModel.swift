@@ -27,7 +27,7 @@ final class ActiveEventViewModel {
 
     // MARK: - Live Activity
 
-    func startLiveActivity(manager: LiveActivityManager) async throws {
+    @MainActor func startLiveActivity(manager: LiveActivityManager) async throws {
         let sorted = sortedCheckpoints
         guard let current = sorted.first(where: { !$0.isCompleted }) else { return }
         let next = checkpoint(after: current, in: sorted)
@@ -41,7 +41,7 @@ final class ActiveEventViewModel {
         try await manager.start(eventName: event.name, arrivalTime: event.arrivalTime, initialState: state)
     }
 
-    func toggleAndUpdate(_ checkpoint: Checkpoint, manager: LiveActivityManager) async {
+    @MainActor func toggleAndUpdate(_ checkpoint: Checkpoint, manager: LiveActivityManager) async {
         toggle(checkpoint)
 
         guard !isComplete else {
