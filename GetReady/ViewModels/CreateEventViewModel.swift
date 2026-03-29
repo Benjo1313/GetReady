@@ -1,6 +1,7 @@
 import SwiftData
 import Foundation
 import MapKit
+import CoreLocation
 import Observation
 
 @Observable
@@ -59,10 +60,10 @@ final class CreateEventViewModel {
     func applyTravelETA(
         tasks: [TaskDefinition],
         answers: [QuestionAnswer],
-        travelService: TravelService
+        travelService: TravelService,
+        coordinate: CLLocationCoordinate2D?
     ) async -> [TaskDefinition] {
-        let trimmed = destination.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty else { return tasks }
+        guard let coordinate else { return tasks }
 
         let travelTaskNames: Set<String> = ["Travel", "Travel to airport"]
         guard let travelIndex = tasks.firstIndex(where: { travelTaskNames.contains($0.name) }) else {
@@ -71,7 +72,7 @@ final class CreateEventViewModel {
 
         let mode = Self.transportMode(from: answers)
         do {
-            let minutes = try await travelService.eta(to: trimmed, mode: mode)
+            let minutes = try await travelService.eta(to: coordinate, mode: mode)
             var updated = tasks
             updated[travelIndex].defaultDurationMinutes = minutes
             travelWarning = nil

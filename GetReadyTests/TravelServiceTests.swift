@@ -1,6 +1,7 @@
 import Testing
 import Foundation
 import MapKit
+import CoreLocation
 @testable import GetReady
 
 // MockTravelClient is used here and in CreateEventViewModelTests.swift.
@@ -10,15 +11,15 @@ final class MockTravelClient: TravelClient, @unchecked Sendable {
     var stubbedMinutes: Int
     var stubbedError: Error?
     private(set) var capturedModes: [MKDirectionsTransportType] = []
-    private(set) var capturedDestinations: [String] = []
+    private(set) var capturedCoordinates: [CLLocationCoordinate2D] = []
 
     init(stubbedMinutes: Int, stubbedError: Error? = nil) {
         self.stubbedMinutes = stubbedMinutes
         self.stubbedError = stubbedError
     }
 
-    func eta(to destination: String, mode: MKDirectionsTransportType) async throws -> Int {
-        capturedDestinations.append(destination)
+    func eta(to coordinate: CLLocationCoordinate2D, mode: MKDirectionsTransportType) async throws -> Int {
+        capturedCoordinates.append(coordinate)
         capturedModes.append(mode)
         if let error = stubbedError { throw error }
         return stubbedMinutes
@@ -32,25 +33,18 @@ struct TravelServiceTests {
     func etaReturnsClientValue() async throws {
         let client = MockTravelClient(stubbedMinutes: 42)
         let service = TravelService(client: client)
-        let result = try await service.eta(to: "123 Main St", mode: .automobile)
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
+        let result = try await service.eta(to: coordinate, mode: .automobile)
         #expect(result == 42)
-    }
-
-    @Test("eta propagates geocoding failure")
-    func etaPropagatesGeocodingFailure() async throws {
-        let client = MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.geocodingFailed)
-        let service = TravelService(client: client)
-        await #expect(throws: TravelServiceError.geocodingFailed) {
-            try await service.eta(to: "Nowhere", mode: .automobile)
-        }
     }
 
     @Test("eta propagates no-route failure")
     func etaPropagatesNoRouteFailure() async throws {
         let client = MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.noRouteFound)
         let service = TravelService(client: client)
+        let coordinate = CLLocationCoordinate2D(latitude: 51.4700, longitude: -0.4543)
         await #expect(throws: TravelServiceError.noRouteFound) {
-            try await service.eta(to: "Unknown", mode: .walking)
+            try await service.eta(to: coordinate, mode: .walking)
         }
     }
 }

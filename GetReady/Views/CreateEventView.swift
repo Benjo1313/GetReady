@@ -1,6 +1,7 @@
 import SwiftUI
 import SwiftData
 import UIKit
+import CoreLocation
 
 struct CreateEventView: View {
     @Environment(\.modelContext) private var modelContext
@@ -25,6 +26,11 @@ struct CreateEventView: View {
                 case .questionnaire:
                     QuestionnaireStep(vm: questionnaireVM, isLoading: isCreating) {
                         await buildAndAdvance()
+                    }
+                    .onAppear {
+                        if let template = vm.selectedTemplate {
+                            questionnaireVM.loadQuestions(for: template)
+                        }
                     }
                 case .taskReview:
                     TaskReviewStep(vm: vm, isCreating: isCreating) {
@@ -91,10 +97,15 @@ struct CreateEventView: View {
         guard let template = vm.selectedTemplate else { return }
         do {
             let aiTasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
+            let coordinate: CLLocationCoordinate2D? = {
+                guard let lat = vm.destinationLatitude, let lon = vm.destinationLongitude else { return nil }
+                return CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            }()
             let updatedTasks = await vm.applyTravelETA(
                 tasks: aiTasks,
                 answers: questionnaireVM.answers,
-                travelService: travelService
+                travelService: travelService,
+                coordinate: coordinate
             )
             withAnimation(.easeInOut(duration: 0.3)) {
                 vm.tasks = updatedTasks

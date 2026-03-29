@@ -1,6 +1,7 @@
 import Testing
 import Foundation
 import MapKit
+import CoreLocation
 import SwiftData
 @testable import GetReady
 
@@ -184,27 +185,13 @@ struct CreateEventViewModelTests {
 
     // MARK: - applyTravelETA
 
-    @Test("applyTravelETA skips when destination is empty")
-    func applyETASkipsEmptyDestination() async {
+    @Test("applyTravelETA skips when coordinate is nil")
+    func applyETASkipsNilCoordinate() async {
         let vm = CreateEventViewModel()
-        vm.destination = ""
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
         let service = TravelService(client: MockTravelClient(stubbedMinutes: 45))
 
-        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
-
-        #expect(result[0].defaultDurationMinutes == 20)
-        #expect(vm.travelWarning == nil)
-    }
-
-    @Test("applyTravelETA skips when destination is whitespace only")
-    func applyETASkipsWhitespaceDestination() async {
-        let vm = CreateEventViewModel()
-        vm.destination = "   "
-        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
-        let service = TravelService(client: MockTravelClient(stubbedMinutes: 45))
-
-        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service, coordinate: nil)
 
         #expect(result[0].defaultDurationMinutes == 20)
         #expect(vm.travelWarning == nil)
@@ -213,11 +200,11 @@ struct CreateEventViewModelTests {
     @Test("applyTravelETA skips when no travel task present")
     func applyETASkipsNoTravelTask() async {
         let vm = CreateEventViewModel()
-        vm.destination = "123 Main St"
         let tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 15)]
         let service = TravelService(client: MockTravelClient(stubbedMinutes: 30))
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
-        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service, coordinate: coordinate)
 
         #expect(result[0].defaultDurationMinutes == 15)
     }
@@ -225,14 +212,14 @@ struct CreateEventViewModelTests {
     @Test("applyTravelETA updates Travel task duration with ETA")
     func applyETAUpdatesTravelTask() async {
         let vm = CreateEventViewModel()
-        vm.destination = "123 Main St"
         let tasks = [
             TaskDefinition(name: "Get dressed", defaultDurationMinutes: 15),
             TaskDefinition(name: "Travel", defaultDurationMinutes: 20),
         ]
         let service = TravelService(client: MockTravelClient(stubbedMinutes: 35))
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
-        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service, coordinate: coordinate)
 
         #expect(result[0].defaultDurationMinutes == 15) // unchanged
         #expect(result[1].defaultDurationMinutes == 35) // updated to ETA
@@ -242,11 +229,11 @@ struct CreateEventViewModelTests {
     @Test("applyTravelETA updates Travel to airport task duration with ETA")
     func applyETAUpdatesTravelToAirportTask() async {
         let vm = CreateEventViewModel()
-        vm.destination = "Heathrow Airport"
         let tasks = [TaskDefinition(name: "Travel to airport", defaultDurationMinutes: 45)]
         let service = TravelService(client: MockTravelClient(stubbedMinutes: 52))
+        let coordinate = CLLocationCoordinate2D(latitude: 51.4700, longitude: -0.4543)
 
-        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service, coordinate: coordinate)
 
         #expect(result[0].defaultDurationMinutes == 52)
     }
@@ -254,11 +241,11 @@ struct CreateEventViewModelTests {
     @Test("applyTravelETA falls back to original duration and sets warning on error")
     func applyETAFallsBackOnError() async {
         let vm = CreateEventViewModel()
-        vm.destination = "Nonexistent Place"
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
-        let service = TravelService(client: MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.geocodingFailed))
+        let service = TravelService(client: MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.noRouteFound))
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
-        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service)
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service, coordinate: coordinate)
 
         #expect(result[0].defaultDurationMinutes == 20) // unchanged — fell back to AI estimate
         #expect(vm.travelWarning != nil)
@@ -267,17 +254,17 @@ struct CreateEventViewModelTests {
     @Test("applyTravelETA clears travelWarning on subsequent successful call")
     func applyETAClearsWarningOnSuccess() async {
         let vm = CreateEventViewModel()
-        vm.destination = "123 Main St"
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
         // First call fails — sets travelWarning
-        let failService = TravelService(client: MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.geocodingFailed))
-        _ = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: failService)
+        let failService = TravelService(client: MockTravelClient(stubbedMinutes: 0, stubbedError: TravelServiceError.noRouteFound))
+        _ = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: failService, coordinate: coordinate)
         #expect(vm.travelWarning != nil)
 
         // Second call succeeds — travelWarning should be cleared
         let successService = TravelService(client: MockTravelClient(stubbedMinutes: 30))
-        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: successService)
+        let result = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: successService, coordinate: coordinate)
         #expect(result[0].defaultDurationMinutes == 30)
         #expect(vm.travelWarning == nil)
     }
@@ -285,7 +272,6 @@ struct CreateEventViewModelTests {
     @Test("applyTravelETA passes automobile mode for Driving answer")
     func applyETAPassesAutomobileMode() async {
         let vm = CreateEventViewModel()
-        vm.destination = "123 Main St"
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
         let answers = [QuestionAnswer(
             questionID: UUID(),
@@ -295,17 +281,19 @@ struct CreateEventViewModelTests {
         )]
         let client = MockTravelClient(stubbedMinutes: 30)
         let service = TravelService(client: client)
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
-        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service)
+        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service, coordinate: coordinate)
 
         #expect(client.capturedModes == [.automobile])
-        #expect(client.capturedDestinations == ["123 Main St"])
+        #expect(client.capturedCoordinates.count == 1)
+        #expect(client.capturedCoordinates[0].latitude == coordinate.latitude)
+        #expect(client.capturedCoordinates[0].longitude == coordinate.longitude)
     }
 
     @Test("applyTravelETA passes transit mode for Public transit answer")
     func applyETAPassesTransitMode() async {
         let vm = CreateEventViewModel()
-        vm.destination = "123 Main St"
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
         let answers = [QuestionAnswer(
             questionID: UUID(),
@@ -315,8 +303,9 @@ struct CreateEventViewModelTests {
         )]
         let client = MockTravelClient(stubbedMinutes: 30)
         let service = TravelService(client: client)
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
-        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service)
+        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service, coordinate: coordinate)
 
         #expect(client.capturedModes == [.transit])
     }
@@ -324,7 +313,6 @@ struct CreateEventViewModelTests {
     @Test("applyTravelETA passes walking mode for Walking answer")
     func applyETAPassesWalkingMode() async {
         let vm = CreateEventViewModel()
-        vm.destination = "123 Main St"
         let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
         let answers = [QuestionAnswer(
             questionID: UUID(),
@@ -334,8 +322,9 @@ struct CreateEventViewModelTests {
         )]
         let client = MockTravelClient(stubbedMinutes: 30)
         let service = TravelService(client: client)
+        let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
-        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service)
+        _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service, coordinate: coordinate)
 
         #expect(client.capturedModes == [.walking])
     }
