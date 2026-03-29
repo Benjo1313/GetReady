@@ -109,4 +109,23 @@ struct QuestionnaireViewModelTests {
         #expect(vm.answers.isEmpty)
     }
 
+    @Test("answers carries questionKind from the question")
+    func answersCarriesKind() {
+        let vm = QuestionnaireViewModel()
+        vm.loadQuestions(for: BuiltInTemplates.goingOut)
+
+        // Answer all questions
+        for q in vm.questions {
+            vm.select(option: q.options[0], for: q)
+        }
+
+        // Last question is transport (kind: .transport)
+        let transportAnswer = vm.answers.last!
+        #expect(transportAnswer.questionKind == .transport)
+
+        // First question is grooming (kind: .grooming)
+        let groomingAnswer = vm.answers.first!
+        #expect(groomingAnswer.questionKind == .grooming)
+    }
+
 }
