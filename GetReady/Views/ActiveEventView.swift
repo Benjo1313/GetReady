@@ -4,14 +4,26 @@ import UIKit
 struct ActiveEventView: View {
     let event: Event
     @State private var vm: ActiveEventViewModel
+    @Environment(\.liveActivityManager) private var liveActivityManager
+
+    @State private var liveActivityStarted = false
+    @State private var liveActivityError: String?
 
     init(event: Event) {
         self.event = event
         self._vm = State(initialValue: ActiveEventViewModel(event: event))
     }
 
+    private var firstCheckpointHasArrived: Bool {
+        guard let first = vm.sortedCheckpoints.first else { return false }
+        return first.startTime <= Date()
+    }
+
     var body: some View {
         List {
+            if !liveActivityStarted && !vm.isComplete {
+                startEarlySection
+            }
             if vm.isComplete {
                 completeSection
             } else {
@@ -20,8 +32,41 @@ struct ActiveEventView: View {
             checkpointsSection
         }
         .animation(.easeInOut(duration: 0.3), value: vm.isComplete)
+        .animation(.easeInOut(duration: 0.3), value: liveActivityStarted)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await autoStartLiveActivityIfNeeded()
+        }
+        .alert("Live Activity", isPresented: .constant(liveActivityError != nil)) {
+            Button("OK") { liveActivityError = nil }
+        } message: {
+            if let error = liveActivityError {
+                Text(error)
+            }
+        }
+    }
+
+    // MARK: - Start Early
+
+    private var startEarlySection: some View {
+        Section {
+            VStack(spacing: 8) {
+                if let first = vm.sortedCheckpoints.first {
+                    Text("Your schedule starts at \(first.startTime.formatted(date: .omitted, time: .shortened))")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                }
+                Button("Start Early") {
+                    Task {
+                        await startLiveActivity()
+                    }
+                }
+                .font(.subheadline.weight(.medium))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+        }
     }
 
     // MARK: - Next Up
@@ -63,11 +108,45 @@ struct ActiveEventView: View {
             ForEach(vm.sortedCheckpoints) { checkpoint in
                 CheckpointRow(checkpoint: checkpoint) {
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
-                        vm.toggle(checkpoint)
+                        Task {
+                            await vm.toggleAndUpdate(checkpoint, manager: liveActivityManager)
+                        }
                     }
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
             }
+        }
+    }
+
+    // MARK: - Live Activity Helpers
+
+    private func autoStartLiveActivityIfNeeded() async {
+        if firstCheckpointHasArrived && !vm.isComplete {
+            await startLiveActivity()
+        }
+    }
+
+    private func startLiveActivity() async {
+        do {
+            try await vm.startLiveActivity(manager: liveActivityManager)
+            liveActivityStarted = true
+            await scheduleArrivalTimeEnd()
+        } catch {
+            liveActivityError = error.localizedDescription
+        }
+    }
+
+    /// Ends the Live Activity when arrival time passes, even if checkpoints aren't all done.
+    private func scheduleArrivalTimeEnd() async {
+        let delay = event.arrivalTime.timeIntervalSinceNow
+        guard delay > 0 else {
+            await liveActivityManager.end()
+            return
+        }
+        try? await Task.sleep(for: .seconds(delay))
+        if !Task.isCancelled {
+            await liveActivityManager.end()
+            liveActivityStarted = false
         }
     }
 }
