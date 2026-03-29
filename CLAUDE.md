@@ -11,6 +11,8 @@ Reverse-scheduling time management app. User picks a template, answers an AI-pow
 - **DeepSeek API** — `deepseek-chat` model, `response_format: json_object`
 - **xcodegen** — auto-discovers `.swift` files; run `xcodegen generate` after adding/removing files
 - **MapKit** — `MKDirections` + `CLGeocoder` for travel ETA (Phase 3 complete)
+- **ActivityKit** — Live Activity + Dynamic Island (current checkpoint countdown display)
+- **WidgetKit** — Widget extension target (`GetReadyWidget`) for Live Activity views
 
 ## Project Structure
 
@@ -21,7 +23,8 @@ GetReady/
 │   ├── ContentView.swift              — Root view (embeds HomeView)
 │   ├── AlarmServiceEnvironment.swift  — @Entry key for AlarmService
 │   ├── AIServiceEnvironment.swift     — @Entry key for AIService
-│   └── TravelServiceEnvironment.swift — @Entry key for TravelService
+│   ├── TravelServiceEnvironment.swift — @Entry key for TravelService
+│   └── LiveActivityManagerEnvironment.swift — @Entry key for LiveActivityManager
 ├── Config/
 │   ├── Secrets.swift                  — GITIGNORED — real DeepSeek API key
 │   └── Secrets.swift.example          — Committed placeholder
@@ -48,7 +51,13 @@ GetReady/
     ├── AIService.swift                — DeepSeek actor, injectable HTTPClient protocol
     ├── ScheduleEngine.swift           — Pure backward-scheduling: schedule(tasks:deadline:) → [ScheduledCheckpoint]
     ├── AlarmService.swift             — UNUserNotificationCenter wrapper
-    └── TravelService.swift            — MapKit ETA actor, injectable TravelClient protocol
+    ├── TravelService.swift            — MapKit ETA actor, injectable TravelClient protocol
+    └── LiveActivityManager.swift      — ActivityKit actor, injectable LiveActivityClient protocol
+Shared/
+└── GetReadyAttributes.swift           — ActivityAttributes (compiled into app + widget targets)
+GetReadyWidget/
+├── GetReadyWidgetBundle.swift         — Widget extension entry point (@main WidgetBundle)
+└── GetReadyLiveActivity.swift         — Dynamic Island + Lock Screen Live Activity views
 ```
 
 ## Build & Test
@@ -65,7 +74,7 @@ xcodebuild test \
   2>&1 | grep -E "(✔|✗|passed|failed)"
 ```
 
-83 tests currently passing across 9 suites.
+95 tests currently passing across 10 suites.
 
 ## Key Conventions
 
@@ -86,6 +95,12 @@ xcodebuild test \
 **No `notificationID` on Checkpoint** — alarms are keyed by `"\(eventId)-\(index)"` where index is the checkpoint's position in the scheduled array.
 
 **`TaskDefinition` has a stable `UUID id`** — important for `ForEach($vm.tasks)` to work correctly without duplicate-key issues.
+
+**`LiveActivityManager` is an `actor`** — same injectable protocol pattern as `AlarmService`/`TravelService`. `LiveActivityClient: Sendable` protocol; real implementation is `SystemLiveActivityClient` (`@unchecked Sendable` — stores `Activity<GetReadyAttributes>?`). `MockLiveActivityClient` lives in `LiveActivityManagerTests.swift` and is shared with `ActiveEventViewModelTests.swift` (same test target).
+
+**`GetReadyAttributes`** lives in `Shared/` and is compiled into both the app target and `GetReadyWidget` target. No shared framework — xcodegen includes `Shared/` in both targets' sources. The widget extension has no target dependency on the main app.
+
+**`ActiveEventViewModel` live activity methods** — `startLiveActivity(manager:)` starts the Live Activity from the first non-completed checkpoint. `toggleAndUpdate(_:manager:)` toggles a checkpoint then either updates the activity (new current/next state) or ends it (when all complete). Both are `@MainActor`.
 
 ## Event Creation Flow
 
@@ -155,7 +170,7 @@ enum Secrets {
 | Phase 2: AI questionnaire (AIService, QuestionnaireViewModel, QuestionnaireStep) | ✅ Complete |
 | Phase 3: TravelService (MapKit ETA for Travel task) | ✅ Complete |
 | Phase 4: Polish (animations, haptics, onboarding, tech debt) | ✅ Complete |
-| Phase 5: Live Activity + Dynamic Island | Not started |
+| Phase 5: Live Activity + Dynamic Island | ✅ Complete |
 
 ## Phase 3 Design Decisions (resolved)
 
@@ -174,3 +189,13 @@ enum Secrets {
 - Both ObjC objects retained in `let` constants before callbacks fire (ARC safety)
 - Transport mode extracted from questionnaire answers by keyword-matching question text: "getting there" / "commuting" / "getting to the airport" → maps label to `.automobile` / `.walking` / `.transit`
 - Transport mode matching uses `QuestionKind.transport` on `QuestionAnswer` — no longer dependent on question prose strings. Safe to reword questions freely.
+
+## Phase 5 Design Decisions (resolved)
+
+1. **Current checkpoint only** — Live Activity shows only the current checkpoint, not full timeline progress
+2. **Dual start triggers** — Auto-starts when first checkpoint time arrives; "Start Early" button for optional early start
+3. **Dual end triggers** — Ends when last checkpoint completes OR arrival time passes (whichever first)
+4. **7-hour cap** — ActivityKit has an 8-hour hard limit; 7 hours gives a safety margin
+5. **`Shared/` compilation** — Single `GetReadyAttributes.swift` compiled into both targets; no shared framework
+6. **No widget target dependency** — `GetReadyWidget` target does NOT depend on `GetReady` target; shared code via `Shared/` source path only (framework embedding in extension = App Store rejection)
+7. **`staleDate`** — Set to checkpoint end time (`startTime + durationMinutes * 60`) so ActivityKit shows stale UI if app fails to update after a checkpoint finishes
