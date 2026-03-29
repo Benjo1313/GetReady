@@ -29,7 +29,8 @@ GetReady/
 │   ├── Event.swift                    — SwiftData: id, name, arrivalTime, createdAt, checkpoints
 │   ├── Checkpoint.swift               — SwiftData: id, name, startTime, durationMinutes, isCompleted, event?
 │   ├── Template.swift                 — SwiftData Template + TaskDefinition value type (Codable, Identifiable)
-│   └── QuestionnaireModels.swift      — QuestionnaireQuestion, QuestionOption, QuestionAnswer
+│   ├── QuestionnaireModels.swift      — QuestionnaireQuestion, QuestionOption, QuestionAnswer
+│   └── QuestionKind.swift             — QuestionKind enum (grooming, transport, meal, packing, checkIn, general)
 ├── Templates/
 │   ├── BuiltInTemplates.swift         — Static Entry structs: Going Out, Going to Work, Casual Day Out, Catching a Flight
 │   └── QuestionnaireQuestions.swift   — Hardcoded questions per template, dispatched by template.name
@@ -41,7 +42,8 @@ GetReady/
 │   ├── HomeView.swift                 — Event list + empty state + sheet trigger
 │   ├── CreateEventView.swift          — Multi-step sheet with 4 private sub-views
 │   ├── QuestionnaireStep.swift        — Question cards + OptionChip tap-to-select
-│   └── ActiveEventView.swift          — Next-up + full checkpoint list
+│   ├── ActiveEventView.swift          — Next-up + full checkpoint list
+│   └── OnboardingView.swift           — First-launch 3-page onboarding with notification permission
 └── Services/
     ├── AIService.swift                — DeepSeek actor, injectable HTTPClient protocol
     ├── ScheduleEngine.swift           — Pure backward-scheduling: schedule(tasks:deadline:) → [ScheduledCheckpoint]
@@ -63,7 +65,7 @@ xcodebuild test \
   2>&1 | grep -E "(✔|✗|passed|failed)"
 ```
 
-70/70 tests currently passing across 9 suites.
+83 tests currently passing across 9 suites.
 
 ## Key Conventions
 
@@ -77,9 +79,11 @@ xcodebuild test \
 
 **`MockHTTPClient`** is defined in `AIServiceTests.swift` and used in `QuestionnaireViewModelTests.swift` — both are in the same test target so this works. If more test files need it, extract to a shared test helper file.
 
+**`QuestionKind` enum** — `QuestionnaireQuestion` carries a `kind: QuestionKind` field (`.grooming`, `.transport`, `.meal`, `.packing`, `.checkIn`, `.general`). `transportMode(from:)` matches on `.transport` kind instead of question text. `QuestionAnswer` propagates the kind as `questionKind`.
+
 **xcodegen** — never manually edit `GetReady.xcodeproj`. Add files, then regenerate.
 
-**No `notificationID` on Checkpoint** — alarms are keyed by `"\(eventId)-\(checkpointName)"`.
+**No `notificationID` on Checkpoint** — alarms are keyed by `"\(eventId)-\(index)"` where index is the checkpoint's position in the scheduled array.
 
 **`TaskDefinition` has a stable `UUID id`** — important for `ForEach($vm.tasks)` to work correctly without duplicate-key issues.
 
@@ -150,7 +154,7 @@ enum Secrets {
 | Phase 1: Foundation (scheduling, alarms, home, create flow, active view) | ✅ Complete |
 | Phase 2: AI questionnaire (AIService, QuestionnaireViewModel, QuestionnaireStep) | ✅ Complete |
 | Phase 3: TravelService (MapKit ETA for Travel task) | ✅ Complete |
-| Phase 4: Polish (animations, haptics, onboarding) | Not started |
+| Phase 4: Polish (animations, haptics, onboarding, tech debt) | ✅ Complete |
 | Phase 5: Live Activity + Dynamic Island | Not started |
 
 ## Phase 3 Design Decisions (resolved)
@@ -169,4 +173,4 @@ enum Secrets {
 - `MapKitClient` (private, `@unchecked Sendable`) — geocodes via `CLGeocoder`, routes via `MKDirections`, returns `Int(ceil(seconds / 60))`
 - Both ObjC objects retained in `let` constants before callbacks fire (ARC safety)
 - Transport mode extracted from questionnaire answers by keyword-matching question text: "getting there" / "commuting" / "getting to the airport" → maps label to `.automobile` / `.walking` / `.transit`
-- ⚠️ **Known fragility:** `transportMode(from:)` matches against question prose strings — if `QuestionnaireQuestions.swift` wording changes, the match silently falls back to `.automobile`. Fix in a future task: add a `questionKind` enum to `QuestionnaireQuestion` for structural matching.
+- Transport mode matching uses `QuestionKind.transport` on `QuestionAnswer` — no longer dependent on question prose strings. Safe to reword questions freely.
