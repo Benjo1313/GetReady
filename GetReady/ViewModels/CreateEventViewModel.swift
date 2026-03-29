@@ -34,12 +34,13 @@ final class CreateEventViewModel {
         let scheduled = ScheduleEngine.schedule(tasks: taskInputs, deadline: arrivalTime)
 
         let trimmedDestination = destination.trimmingCharacters(in: .whitespacesAndNewlines)
+        let hasLocation = !trimmedDestination.isEmpty
         let event = Event(
             name: eventName,
             arrivalTime: arrivalTime,
-            location: trimmedDestination.isEmpty ? nil : trimmedDestination,
-            latitude: destinationLatitude,
-            longitude: destinationLongitude
+            location: hasLocation ? trimmedDestination : nil,
+            latitude: hasLocation ? destinationLatitude : nil,
+            longitude: hasLocation ? destinationLongitude : nil
         )
         context.insert(event)
 
