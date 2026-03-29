@@ -1,11 +1,17 @@
 # API Keys — never commit
 GetReady/Config/Secrets.swift
 
+# Local plans (not committed)
+/plans/
+
 # Xcode
 *.xcuserdata/
 xcuserdata/
 DerivedData/
 *.xcscmblueprint
+
+# Superpowers brainstorming
+.superpowers/
 
 # macOS
 .DS_Store
