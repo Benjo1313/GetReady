@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct QuestionnaireStep: View {
     @Bindable var vm: QuestionnaireViewModel
@@ -46,9 +47,15 @@ private struct OptionChip: View {
     let label: String
     let isSelected: Bool
     let onTap: () -> Void
+    private let feedbackGenerator = UISelectionFeedbackGenerator()
 
     var body: some View {
-        Button(action: onTap) {
+        Button {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                onTap()
+            }
+            feedbackGenerator.selectionChanged()
+        } label: {
             HStack {
                 Text(label)
                     .foregroundStyle(isSelected ? .white : .primary)
@@ -57,6 +64,7 @@ private struct OptionChip: View {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.white)
                         .fontWeight(.semibold)
+                        .transition(.scale.combined(with: .opacity))
                 }
             }
             .padding(.vertical, 8)
