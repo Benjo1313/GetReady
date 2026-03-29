@@ -19,6 +19,7 @@ struct HomeView: View {
                     .padding(.vertical, 2)
                 }
             }
+            .animation(.easeInOut(duration: 0.3), value: events.count)
             .navigationTitle("GetReady")
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
@@ -36,8 +37,10 @@ struct HomeView: View {
                         systemImage: "clock",
                         description: Text("Tap + to create your first event.")
                     )
+                    .transition(.opacity)
                 }
             }
+            .animation(.easeInOut(duration: 0.3), value: events.isEmpty)
             .sheet(isPresented: $showingCreateEvent) {
                 CreateEventView()
             }
