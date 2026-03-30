@@ -2,6 +2,7 @@ import SwiftUI
 import SwiftData
 import UIKit
 import CoreLocation
+import MapKit
 
 struct CreateEventView: View {
     @Environment(\.modelContext) private var modelContext
@@ -12,6 +13,7 @@ struct CreateEventView: View {
 
     @State private var vm = CreateEventViewModel()
     @State private var questionnaireVM = QuestionnaireViewModel()
+    @State private var locationSearchVM = LocationSearchViewModel()
     @State private var isCreating = false
     @State private var errorMessage: String?
 
@@ -22,7 +24,7 @@ struct CreateEventView: View {
                 case .templatePicker:
                     TemplatePickerStep(vm: vm)
                 case .details:
-                    DetailsStep(vm: vm)
+                    DetailsStep(vm: vm, locationSearchVM: locationSearchVM)
                 case .questionnaire:
                     QuestionnaireStep(vm: questionnaireVM, isLoading: isCreating) {
                         await buildAndAdvance()
@@ -97,15 +99,11 @@ struct CreateEventView: View {
         guard let template = vm.selectedTemplate else { return }
         do {
             let aiTasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
-            let coordinate: CLLocationCoordinate2D? = {
-                guard let lat = vm.destinationLatitude, let lon = vm.destinationLongitude else { return nil }
-                return CLLocationCoordinate2D(latitude: lat, longitude: lon)
-            }()
             let updatedTasks = await vm.applyTravelETA(
                 tasks: aiTasks,
                 answers: questionnaireVM.answers,
                 travelService: travelService,
-                coordinate: coordinate
+                coordinate: locationSearchVM.selectedCoordinate
             )
             withAnimation(.easeInOut(duration: 0.3)) {
                 vm.tasks = updatedTasks
@@ -176,6 +174,7 @@ private struct TemplatePickerStep: View {
 
 private struct DetailsStep: View {
     @Bindable var vm: CreateEventViewModel
+    @Bindable var locationSearchVM: LocationSearchViewModel
 
     var body: some View {
         Form {
@@ -194,9 +193,77 @@ private struct DetailsStep: View {
             }
 
             Section {
-                TextField("Address or place name (optional)", text: $vm.destination)
-                    .autocorrectionDisabled()
-                    .textContentType(.fullStreetAddress)
+                HStack {
+                    Image(systemName: "magnifyingglass")
+                        .foregroundStyle(.secondary)
+                    TextField("Search for a place", text: $locationSearchVM.queryFragment)
+                        .autocorrectionDisabled()
+                        .textContentType(.fullStreetAddress)
+                        .onTapGesture {
+                            locationSearchVM.requestLocationPermissionIfNeeded()
+                        }
+                    if locationSearchVM.selectedCoordinate != nil {
+                        Button {
+                            locationSearchVM.clearSelection()
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+
+                if !locationSearchVM.results.isEmpty && locationSearchVM.selectedCoordinate == nil {
+                    ForEach(locationSearchVM.results, id: \.self) { completion in
+                        Button {
+                            Task {
+                                await locationSearchVM.selectResult(
+                                    title: completion.title,
+                                    subtitle: completion.subtitle
+                                )
+                            }
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(completion.title)
+                                    .font(.body)
+                                    .foregroundStyle(.primary)
+                                if !completion.subtitle.isEmpty {
+                                    Text(completion.subtitle)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                }
+                            }
+                        }
+                    }
+                }
+
+                if locationSearchVM.isResolving {
+                    HStack {
+                        ProgressView()
+                        Text("Resolving location...")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+
+                if let coordinate = locationSearchVM.selectedCoordinate {
+                    Map(initialPosition: .region(MKCoordinateRegion(
+                        center: coordinate,
+                        latitudinalMeters: 1000,
+                        longitudinalMeters: 1000
+                    ))) {
+                        Marker("", coordinate: coordinate)
+                    }
+                    .frame(height: 80)
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .allowsHitTesting(false)
+                }
+
+                if let address = locationSearchVM.selectedAddress {
+                    Text(address)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
             } header: {
                 Text("Where are you going?")
             } footer: {
@@ -206,6 +273,7 @@ private struct DetailsStep: View {
         }
         .safeAreaInset(edge: .bottom) {
             Button {
+                syncLocationToVM()
                 withAnimation(.easeInOut(duration: 0.3)) {
                     vm.currentStep = vm.nextStepAfterDetails
                 }
@@ -217,6 +285,12 @@ private struct DetailsStep: View {
             .padding()
             .disabled(vm.eventName.trimmingCharacters(in: .whitespaces).isEmpty)
         }
+    }
+
+    private func syncLocationToVM() {
+        vm.destination = locationSearchVM.selectedAddress ?? locationSearchVM.queryFragment
+        vm.destinationLatitude = locationSearchVM.selectedCoordinate?.latitude
+        vm.destinationLongitude = locationSearchVM.selectedCoordinate?.longitude
     }
 }
 
