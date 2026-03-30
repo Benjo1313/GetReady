@@ -28,6 +28,7 @@ targets:
         INFOPLIST_KEY_UIApplicationSceneManifest_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
+        INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "GetReady uses your location to show nearby places and calculate accurate travel times."
     dependencies:
       - sdk: SwiftData.framework
       - sdk: UserNotifications.framework
