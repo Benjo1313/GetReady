@@ -214,21 +214,21 @@ private struct DetailsStep: View {
                 }
 
                 if !locationSearchVM.results.isEmpty && locationSearchVM.selectedCoordinate == nil {
-                    ForEach(locationSearchVM.results, id: \.self) { completion in
+                    ForEach(locationSearchVM.results) { suggestion in
                         Button {
                             Task {
                                 await locationSearchVM.selectResult(
-                                    title: completion.title,
-                                    subtitle: completion.subtitle
+                                    title: suggestion.title,
+                                    subtitle: suggestion.subtitle
                                 )
                             }
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(completion.title)
+                                Text(suggestion.title)
                                     .font(.body)
                                     .foregroundStyle(.primary)
-                                if !completion.subtitle.isEmpty {
-                                    Text(completion.subtitle)
+                                if !suggestion.subtitle.isEmpty {
+                                    Text(suggestion.subtitle)
                                         .font(.caption)
                                         .foregroundStyle(.secondary)
                                 }
@@ -257,6 +257,7 @@ private struct DetailsStep: View {
                     .frame(height: 80)
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .allowsHitTesting(false)
+                    .id("\(coordinate.latitude),\(coordinate.longitude)")
                 }
 
                 if let address = locationSearchVM.selectedAddress {
