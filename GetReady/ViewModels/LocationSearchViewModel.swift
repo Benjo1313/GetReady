@@ -3,7 +3,7 @@ import MapKit
 import CoreLocation
 import Observation
 
-// MARK: - Protocol (enables test injection)
+// MARK: - Protocol (enables test injection of MKLocalSearch resolution)
 
 protocol LocalSearchClient: Sendable {
     func resolve(title: String, subtitle: String) async throws -> LocalSearchResult
@@ -18,37 +18,34 @@ struct LocalSearchResult: Sendable {
 
 @Observable
 @MainActor
-final class LocationSearchViewModel: NSObject, @preconcurrency MKLocalSearchCompleterDelegate, @preconcurrency CLLocationManagerDelegate {
+final class LocationSearchViewModel {
     var queryFragment: String = "" {
         didSet { scheduleCompleterUpdate() }
     }
-    var results: [MKLocalSearchCompletion] = []
+    var results: [LocationSuggestion] = []
     var selectedCoordinate: CLLocationCoordinate2D?
     var selectedAddress: String?
     var isResolving: Bool = false
 
     private let searchClient: LocalSearchClient
-    private let completer: MKLocalSearchCompleter
-    private let locationManager: CLLocationManager
+    private let completerClient: LocationCompleterClient
     private var debounceTask: Task<Void, Never>?
-    private var hasRequestedPermission = false
 
-    init(searchClient: LocalSearchClient = MapKitSearchClient()) {
+    init(
+        searchClient: LocalSearchClient = MapKitSearchClient(),
+        completerClient: LocationCompleterClient = MapKitCompleterClient()
+    ) {
         self.searchClient = searchClient
-        self.completer = MKLocalSearchCompleter()
-        self.locationManager = CLLocationManager()
-        super.init()
-        completer.delegate = self
-        completer.resultTypes = .query
-        locationManager.delegate = self
+        self.completerClient = completerClient
+        self.completerClient.onSuggestionsChanged = { [weak self] suggestions in
+            self?.results = suggestions
+        }
     }
 
     // MARK: - Public
 
     func requestLocationPermissionIfNeeded() {
-        guard !hasRequestedPermission else { return }
-        hasRequestedPermission = true
-        locationManager.requestWhenInUseAuthorization()
+        completerClient.requestLocationPermission()
     }
 
     func selectResult(title: String, subtitle: String) async {
@@ -83,36 +80,7 @@ final class LocationSearchViewModel: NSObject, @preconcurrency MKLocalSearchComp
         debounceTask = Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(300))
             guard !Task.isCancelled else { return }
-            if fragment.trimmingCharacters(in: .whitespaces).isEmpty {
-                self.results = []
-            } else {
-                self.completer.queryFragment = fragment
-            }
-        }
-    }
-
-    // MARK: - MKLocalSearchCompleterDelegate
-
-    func completerDidUpdateResults(_ completer: MKLocalSearchCompleter) {
-        self.results = completer.results
-    }
-
-    func completer(_ completer: MKLocalSearchCompleter, didFailWithError error: Error) {
-        self.results = []
-    }
-
-    // MARK: - CLLocationManagerDelegate
-
-    func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
-        if manager.authorizationStatus == .authorizedWhenInUse || manager.authorizationStatus == .authorizedAlways {
-            if let location = manager.location {
-                let region = MKCoordinateRegion(
-                    center: location.coordinate,
-                    latitudinalMeters: 50_000,
-                    longitudinalMeters: 50_000
-                )
-                self.completer.region = region
-            }
+            self.completerClient.updateQuery(fragment)
         }
     }
 }
