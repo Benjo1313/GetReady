@@ -10,7 +10,7 @@ Reverse-scheduling time management app. User picks a template, answers an AI-pow
 - **UNUserNotificationCenter** — local alarms
 - **DeepSeek API** — `deepseek-chat` model, `response_format: json_object`
 - **xcodegen** — auto-discovers `.swift` files; run `xcodegen generate` after adding/removing files
-- **MapKit** — `MKDirections` + `CLGeocoder` for travel ETA (Phase 3 complete)
+- **MapKit** — `MKDirections` for travel ETA, `MKLocalSearchCompleter` + `MKLocalSearch` for destination autocomplete
 - **ActivityKit** — Live Activity + Dynamic Island (current checkpoint countdown display)
 - **WidgetKit** — Widget extension target (`GetReadyWidget`) for Live Activity views
 
@@ -39,6 +39,7 @@ GetReady/
 │   └── QuestionnaireQuestions.swift   — Hardcoded questions per template, dispatched by template.name
 ├── ViewModels/
 │   ├── CreateEventViewModel.swift     — Step enum, event fields, destination, applyTravelETA(tasks:answers:travelService:), transportMode(from:)
+│   ├── LocationSearchViewModel.swift  — MKLocalSearchCompleter wrapper, LocalSearchClient protocol, autocomplete + resolve
 │   ├── QuestionnaireViewModel.swift   — Question state, selectedAnswers, allAnswered, answers, buildTasks(aiService:template:)
 │   └── ActiveEventViewModel.swift     — Sorted checkpoints, toggle completion
 ├── Views/
@@ -74,7 +75,7 @@ xcodebuild test \
   2>&1 | grep -E "(✔|✗|passed|failed)"
 ```
 
-95 tests currently passing across 10 suites.
+100 tests currently passing across 11 suites.
 
 ## Key Conventions
 
@@ -84,7 +85,9 @@ xcodebuild test \
 
 **`AIService` is an `actor`** — must `await` calls from `@MainActor` context. The injectable `HTTPClient: Sendable` protocol (`URLSession` satisfies it) enables test mocking without network.
 
-**`TravelService` is an `actor`** — same pattern as AIService. Injectable `TravelClient: Sendable` protocol; real implementation is `MapKitClient` (private, `@unchecked Sendable`). Wraps `CLGeocoder` and `MKDirections` with `withCheckedThrowingContinuation`. `MockTravelClient` lives in `TravelServiceTests.swift` and is shared with `CreateEventViewModelTests.swift` (same test target).
+**`TravelService` is an `actor`** — same pattern as AIService. Injectable `TravelClient: Sendable` protocol; real implementation is `MapKitClient` (private, `@unchecked Sendable`). Coordinate-based routing via `MKDirections` (no geocoding). `MockTravelClient` lives in `TravelServiceTests.swift` and is shared with `CreateEventViewModelTests.swift` (same test target).
+
+**`LocationSearchViewModel`** — `@Observable @MainActor final class`, wraps `MKLocalSearchCompleter` (delegate-based) with 300ms debounce. Injectable `LocalSearchClient: Sendable` protocol enables test mocking of `MKLocalSearch` resolution. `MapKitSearchClient` is the real implementation. `CLLocationManager` biases results to user's location when permitted. `MockLocalSearchClient` lives in `LocationSearchViewModelTests.swift`.
 
 **`MockHTTPClient`** is defined in `AIServiceTests.swift` and used in `QuestionnaireViewModelTests.swift` — both are in the same test target so this works. If more test files need it, extract to a shared test helper file.
 
@@ -111,7 +114,7 @@ Template Picker → Details → [Questionnaire*] → Task Review → (create)
 `*` Questionnaire step only appears when a template is selected. "Start from scratch" skips it.
 
 - **Template Picker** — shows `BuiltInTemplates.all` + "Start from scratch"
-- **Details** — event name + arrival time DatePicker + optional destination field (`vm.destination`)
+- **Details** — event name + arrival time DatePicker + destination autocomplete (`LocationSearchViewModel` with `MKLocalSearchCompleter`, compact map preview + resolved address label)
 - **Questionnaire** — loads hardcoded questions for the template, user taps chips, taps "Build My Schedule" → `QuestionnaireViewModel.buildTasks` calls DeepSeek → returns `[TaskDefinition]` → `applyTravelETA` overwrites the Travel task duration with a real MapKit ETA (if destination entered)
 - **Task Review** — editable list (stepper per task, delete/reorder), "Create Event" button
 
@@ -124,6 +127,8 @@ Template Picker → Details → [Questionnaire*] → Task Review → (create)
     var arrivalTime: Date       // the hard deadline
     var createdAt: Date
     var location: String?       // destination address, nil if not entered
+    var latitude: Double?       // resolved coordinate, nil if no autocomplete selection
+    var longitude: Double?
     @Relationship(deleteRule: .cascade) var checkpoints: [Checkpoint]
 }
 
@@ -183,11 +188,9 @@ enum Secrets {
 ## TravelService
 
 - `actor TravelService` with `init(client: TravelClient = MapKitClient())`
-- `TravelClient: Sendable` protocol — `func eta(to destination: String, mode: MKDirectionsTransportType) async throws -> Int`
-- `TravelServiceError`: `.geocodingFailed`, `.noRouteFound` (both `LocalizedError` + `Equatable`)
-- `MapKitClient` (private, `@unchecked Sendable`) — geocodes via `CLGeocoder`, routes via `MKDirections`, returns `Int(ceil(seconds / 60))`
-- Both ObjC objects retained in `let` constants before callbacks fire (ARC safety)
-- Transport mode extracted from questionnaire answers by keyword-matching question text: "getting there" / "commuting" / "getting to the airport" → maps label to `.automobile` / `.walking` / `.transit`
+- `TravelClient: Sendable` protocol — `func eta(from origin: CLLocationCoordinate2D, to destination: CLLocationCoordinate2D, mode: MKDirectionsTransportType) async throws -> Int`
+- `TravelServiceError`: `.noRouteFound` (`LocalizedError` + `Equatable`)
+- `MapKitClient` (private, `@unchecked Sendable`) — coordinate-based routing via `MKDirections`, returns `Int(ceil(seconds / 60))`. No geocoding — coordinates come from `LocationSearchViewModel`.
 - Transport mode matching uses `QuestionKind.transport` on `QuestionAnswer` — no longer dependent on question prose strings. Safe to reword questions freely.
 
 ## Phase 5 Design Decisions (resolved)
