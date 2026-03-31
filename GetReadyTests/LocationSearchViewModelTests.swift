@@ -152,7 +152,7 @@ struct LocationSearchViewModelTests {
         vm.queryFragment = "123 Main St"
 
         // Wait for debounce (300ms) + generous margin for CI/simulator scheduling
-        try await Task.sleep(for: .milliseconds(700))
+        try await Task.sleep(for: .milliseconds(1500))
 
         #expect(completer.queries == ["123 Main St"])
     }
