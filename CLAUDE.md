@@ -48,7 +48,7 @@ GetReady/
 │   ├── CreateEventView.swift          — Multi-step sheet with 4 private sub-views
 │   ├── QuestionnaireStep.swift        — Question cards + OptionChip tap-to-select
 │   ├── ActiveEventView.swift          — Next-up + full checkpoint list
-│   └── OnboardingView.swift           — First-launch 3-page onboarding with notification permission
+│   └── OnboardingView.swift           — First-launch 4-page onboarding: welcome, notifications, location, get started
 └── Services/
     ├── AIService.swift                — DeepSeek actor, injectable HTTPClient protocol
     ├── ScheduleEngine.swift           — Pure backward-scheduling: schedule(tasks:deadline:) → [ScheduledCheckpoint]
@@ -77,7 +77,7 @@ xcodebuild test \
   2>&1 | grep -E "(✔|✗|passed|failed)"
 ```
 
-108 tests currently passing across 11 suites.
+109 tests currently passing across 11 suites.
 
 ## Key Conventions
 
@@ -89,7 +89,7 @@ xcodebuild test \
 
 **`TravelService` is an `actor`** — same pattern as AIService. Injectable `TravelClient: Sendable` protocol; real implementation is `MapKitClient` (private, `@unchecked Sendable`). Coordinate-based routing via `MKDirections` (no geocoding). `MockTravelClient` lives in `TravelServiceTests.swift` and is shared with `CreateEventViewModelTests.swift` (same test target).
 
-**`LocationSearchViewModel`** — `@Observable @MainActor final class` with 300ms debounce. Two injectable protocols: `LocalSearchClient: Sendable` (resolves a suggestion to coordinate + address; real impl `MapKitSearchClient`) and `LocationCompleterClient` (streams autocomplete suggestions; real impl `MapKitCompleterClient` wrapping `MKLocalSearchCompleter` with `.address` + `.pointOfInterest` result types). `LocationSuggestion` is a `Hashable, Sendable, Identifiable` value type replacing `MKLocalSearchCompletion` in the ViewModel's public API. `MockLocalSearchClient` and `MockCompleterClient` live in `LocationSearchViewModelTests.swift`.
+**`LocationSearchViewModel`** — `@Observable @MainActor final class` with 300ms debounce. Two injectable protocols: `LocalSearchClient: Sendable` (resolves a suggestion to coordinate + address; real impl `MapKitSearchClient`) and `LocationCompleterClient` (streams autocomplete suggestions; real impl `MapKitCompleterClient` wrapping `MKLocalSearchCompleter` with `.address` + `.pointOfInterest` result types). `LocationSuggestion` is a `Hashable, Sendable, Identifiable` value type replacing `MKLocalSearchCompletion` in the ViewModel's public API. `MockLocalSearchClient` and `MockCompleterClient` live in `LocationSearchViewModelTests.swift`. `MapKitCompleterClient.requestLocationPermission()` guards on `authorizationStatus == .notDetermined` (not a boolean flag) to avoid suppressing repeated calls.
 
 **`MockHTTPClient`** is defined in `AIServiceTests.swift` and used in `QuestionnaireViewModelTests.swift` — both are in the same test target so this works. If more test files need it, extract to a shared test helper file.
 
