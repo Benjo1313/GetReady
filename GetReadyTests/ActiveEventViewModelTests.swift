@@ -201,6 +201,116 @@ struct ActiveEventViewModelTests {
         #expect(mock.endCalls == 1)
     }
 
+    // MARK: - completeCurrentTask
+
+    @Test("completeCurrentTask marks the first incomplete checkpoint as completed")
+    func completeCurrentTaskMarksCompleted() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+
+        let sorted = vm.sortedCheckpoints
+        #expect(sorted[0].isCompleted == true)
+        #expect(sorted[1].isCompleted == false)
+    }
+
+    @Test("completeCurrentTask cancels the alarm at index 0 for first checkpoint")
+    func completeCurrentTaskCancelsAlarmAtIndex0() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let mockScheduler = MockNotificationScheduler()
+        let alarmService = AlarmService(scheduler: mockScheduler)
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+
+        #expect(mockScheduler.cancelled == ["\(event.id.uuidString)-0"])
+    }
+
+    @Test("completeCurrentTask cancels alarm at index 1 when first checkpoint is already done")
+    func completeCurrentTaskCancelsAlarmAtIndex1() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+        event.checkpoints.sorted { $0.startTime < $1.startTime }.first?.isCompleted = true
+
+        let mockScheduler = MockNotificationScheduler()
+        let alarmService = AlarmService(scheduler: mockScheduler)
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+
+        #expect(mockScheduler.cancelled == ["\(event.id.uuidString)-1"])
+    }
+
+    @Test("completeCurrentTask updates live activity when more tasks remain")
+    func completeCurrentTaskUpdatesActivity() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let mockActivity = MockLiveActivityClient()
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: mockActivity)
+        let vm = ActiveEventViewModel(event: event)
+        try await vm.startLiveActivity(manager: manager)
+
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+
+        #expect(mockActivity.updateCalls.count == 1)
+        #expect(mockActivity.updateCalls[0].currentCheckpointName == "Task 2")
+    }
+
+    @Test("completeCurrentTask ends live activity when last task is completed")
+    func completeCurrentTaskEndsActivityWhenDone() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 1, base: base, in: context)
+
+        let mockActivity = MockLiveActivityClient()
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: mockActivity)
+        let vm = ActiveEventViewModel(event: event)
+        try await vm.startLiveActivity(manager: manager)
+
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+
+        #expect(mockActivity.endCalls == 1)
+    }
+
+    @Test("completeCurrentTask does nothing when all checkpoints are already complete")
+    func completeCurrentTaskNoOpWhenAlreadyDone() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        event.checkpoints.forEach { $0.isCompleted = true }
+
+        let mockScheduler = MockNotificationScheduler()
+        let alarmService = AlarmService(scheduler: mockScheduler)
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+
+        #expect(mockScheduler.cancelled.isEmpty)
+    }
+
     @Test("toggleAndUpdate with last checkpoint has nil nextCheckpointName")
     func toggleAndUpdateLastCheckpointHasNilNext() async throws {
         let container = try makeContainer()

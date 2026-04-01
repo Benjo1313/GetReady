@@ -63,6 +63,13 @@ final class ActiveEventViewModel {
         await manager.update(state: state)
     }
 
+    @MainActor func completeCurrentTask(alarmService: AlarmService, manager: LiveActivityManager) async {
+        guard let current = nextCheckpoint else { return }
+        let index = sortedCheckpoints.firstIndex(where: { $0.id == current.id }) ?? 0
+        await alarmService.cancelAlarm(forEventId: event.id, checkpointIndex: index)
+        await toggleAndUpdate(current, manager: manager)
+    }
+
     // MARK: - Private Helpers
 
     private func checkpoint(after checkpoint: Checkpoint, in sorted: [Checkpoint]) -> Checkpoint? {
