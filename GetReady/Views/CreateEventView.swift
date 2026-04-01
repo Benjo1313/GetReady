@@ -175,6 +175,7 @@ private struct TemplatePickerStep: View {
 private struct DetailsStep: View {
     @Bindable var vm: CreateEventViewModel
     @Bindable var locationSearchVM: LocationSearchViewModel
+    @FocusState private var locationFieldFocused: Bool
 
     var body: some View {
         Form {
@@ -199,8 +200,11 @@ private struct DetailsStep: View {
                     TextField("Search for a place", text: $locationSearchVM.queryFragment)
                         .autocorrectionDisabled()
                         .textContentType(.fullStreetAddress)
-                        .onTapGesture {
-                            locationSearchVM.requestLocationPermissionIfNeeded()
+                        .focused($locationFieldFocused)
+                        .onChange(of: locationFieldFocused) { _, focused in
+                            if focused {
+                                locationSearchVM.requestLocationPermissionIfNeeded()
+                            }
                         }
                     if locationSearchVM.selectedCoordinate != nil {
                         Button {
