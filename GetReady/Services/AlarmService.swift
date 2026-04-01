@@ -60,4 +60,18 @@ actor AlarmService {
         await scheduler.cancel(identifiers: identifiers)
         scheduledIdentifiers.removeValue(forKey: eventId)
     }
+
+    /// Cancels all alarms for an event by reconstructing identifiers from the checkpoint count.
+    /// Safe to call even when the in-memory dictionary is empty (e.g. after app relaunch).
+    func cancelAllAlarms(forEventId eventId: UUID, checkpointCount: Int) async {
+        let identifiers = (0..<checkpointCount).map { "\(eventId.uuidString)-\($0)" }
+        await scheduler.cancel(identifiers: identifiers)
+        scheduledIdentifiers.removeValue(forKey: eventId)
+    }
+
+    /// Cancels the alarm for a single checkpoint by its sorted index.
+    func cancelAlarm(forEventId eventId: UUID, checkpointIndex: Int) async {
+        let identifier = "\(eventId.uuidString)-\(checkpointIndex)"
+        await scheduler.cancel(identifiers: [identifier])
+    }
 }

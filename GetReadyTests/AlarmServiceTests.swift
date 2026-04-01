@@ -100,4 +100,30 @@ struct AlarmServiceTests {
 
         #expect(mock.scheduled.isEmpty)
     }
+
+    @Test("cancelAllAlarms cancels correct identifiers without in-memory state")
+    func cancelAllAlarmsWithCount() async throws {
+        let mock = MockNotificationScheduler()
+        let service = AlarmService(scheduler: mock)
+        let eventId = UUID()
+
+        // No scheduleAlarms called first — simulates app relaunch with empty in-memory dict
+        await service.cancelAllAlarms(forEventId: eventId, checkpointCount: 3)
+
+        #expect(mock.cancelled.count == 3)
+        #expect(mock.cancelled[0] == "\(eventId.uuidString)-0")
+        #expect(mock.cancelled[1] == "\(eventId.uuidString)-1")
+        #expect(mock.cancelled[2] == "\(eventId.uuidString)-2")
+    }
+
+    @Test("cancelAlarm cancels only the checkpoint at the given index")
+    func cancelAlarmAtIndex() async throws {
+        let mock = MockNotificationScheduler()
+        let service = AlarmService(scheduler: mock)
+        let eventId = UUID()
+
+        await service.cancelAlarm(forEventId: eventId, checkpointIndex: 2)
+
+        #expect(mock.cancelled == ["\(eventId.uuidString)-2"])
+    }
 }
