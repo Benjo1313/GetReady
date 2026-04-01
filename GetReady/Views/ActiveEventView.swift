@@ -36,7 +36,12 @@ struct ActiveEventView: View {
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
         .task {
-            await autoStartLiveActivityIfNeeded()
+            if event.hasStarted && !vm.isComplete {
+                liveActivityStarted = true
+                await scheduleArrivalTimeEnd()
+            } else {
+                await autoStartLiveActivityIfNeeded()
+            }
         }
         .alert("Live Activity", isPresented: Binding(
             get: { liveActivityError != nil },
@@ -132,6 +137,7 @@ struct ActiveEventView: View {
     private func startLiveActivity() async {
         do {
             try await vm.startLiveActivity(manager: liveActivityManager)
+            event.hasStarted = true
             liveActivityStarted = true
             await scheduleArrivalTimeEnd()
         } catch {
