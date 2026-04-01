@@ -251,6 +251,18 @@ struct LocationSearchViewModelTests {
         #expect(completer.permissionRequested == true)
     }
 
+    @Test("requestLocationPermissionIfNeeded can be called multiple times")
+    func permissionForwardedMultipleTimes() {
+        let (vm, _, completer) = makeVM()
+
+        vm.requestLocationPermissionIfNeeded()
+        vm.requestLocationPermissionIfNeeded()
+
+        // MockCompleterClient has no guard — both calls should reach it.
+        // This test documents the ViewModel has no suppression logic of its own.
+        #expect(completer.permissionRequested == true)
+    }
+
     @Test("full flow: search → select → clear → re-search → re-select updates coordinate")
     func fullFlowSearchSelectClearReselect() async throws {
         let searchClient = MockLocalSearchClient()

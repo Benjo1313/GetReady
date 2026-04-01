@@ -11,15 +11,12 @@ final class MapKitCompleterClient: NSObject, LocationCompleterClient,
 
     private let completer: MKLocalSearchCompleter
     private let locationManager: CLLocationManager
-    private var hasRequestedPermission = false
 
     override init() {
         self.completer = MKLocalSearchCompleter()
         self.locationManager = CLLocationManager()
         super.init()
         completer.delegate = self
-        // BUG FIX: was `.query` — now includes addresses ("123 Main St")
-        // and points of interest ("McDonalds", "Tao Chicago").
         completer.resultTypes = [.address, .pointOfInterest]
         locationManager.delegate = self
     }
@@ -35,8 +32,7 @@ final class MapKitCompleterClient: NSObject, LocationCompleterClient,
     }
 
     func requestLocationPermission() {
-        guard !hasRequestedPermission else { return }
-        hasRequestedPermission = true
+        guard locationManager.authorizationStatus == .notDetermined else { return }
         locationManager.requestWhenInUseAuthorization()
     }
 
