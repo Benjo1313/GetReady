@@ -5,6 +5,7 @@ struct ActiveEventView: View {
     let event: Event
     @State private var vm: ActiveEventViewModel
     @Environment(\.liveActivityManager) private var liveActivityManager
+    @Environment(\.alarmService) private var alarmService
 
     @State private var liveActivityStarted = false
     @State private var liveActivityError: String?
@@ -94,6 +95,14 @@ struct ActiveEventView: View {
                     .font(.subheadline)
                 }
                 .padding(.vertical, 4)
+
+                Button("Done — move to next") {
+                    Task {
+                        await vm.completeCurrentTask(alarmService: alarmService, manager: liveActivityManager)
+                    }
+                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                }
+                .foregroundStyle(.blue)
             }
         }
     }
