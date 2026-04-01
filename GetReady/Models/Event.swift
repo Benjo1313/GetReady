@@ -10,6 +10,7 @@ final class Event {
     var location: String?
     var latitude: Double?
     var longitude: Double?
+    var hasStarted: Bool
     @Relationship(deleteRule: .cascade) var checkpoints: [Checkpoint]
 
     init(name: String, arrivalTime: Date, location: String? = nil,
@@ -21,6 +22,7 @@ final class Event {
         self.latitude = latitude
         self.longitude = longitude
         self.createdAt = Date()
+        self.hasStarted = false
         self.checkpoints = []
     }
 }
