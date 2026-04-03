@@ -9,6 +9,7 @@ struct ActiveEventView: View {
 
     @State private var liveActivityStarted = false
     @State private var liveActivityError: String?
+    @State private var now: Date = Date()
 
     init(event: Event) {
         self.event = event
@@ -36,6 +37,7 @@ struct ActiveEventView: View {
         .animation(.easeInOut(duration: 0.3), value: liveActivityStarted)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
         .task {
             if event.hasStarted && !vm.isComplete {
                 liveActivityStarted = true
@@ -83,14 +85,18 @@ struct ActiveEventView: View {
     private var nextUpSection: some View {
         Section("Next up") {
             if let next = vm.nextCheckpoint {
+                let effectiveStart = vm.effectiveStartTime(for: next)
+                let hasStarted = effectiveStart <= now
                 VStack(alignment: .leading, spacing: 6) {
                     Text(next.name)
                         .font(.title3.weight(.semibold))
                     HStack {
-                        Label(next.startTime.formatted(date: .omitted, time: .shortened), systemImage: "clock")
+                        Label(effectiveStart.formatted(date: .omitted, time: .shortened), systemImage: "clock")
                         Spacer()
-                        Text(next.startTime, style: .relative)
-                            .foregroundStyle(.secondary)
+                        if !hasStarted {
+                            Text(effectiveStart, style: .relative)
+                                .foregroundStyle(.secondary)
+                        }
                     }
                     .font(.subheadline)
                 }
@@ -121,13 +127,18 @@ struct ActiveEventView: View {
     // MARK: - Checkpoint List
 
     private var checkpointsSection: some View {
-        Section("All tasks") {
+        let activeID = vm.activeCheckpoint(at: now)?.id
+        return Section("All tasks") {
             ForEach(vm.sortedCheckpoints) { checkpoint in
-                CheckpointRow(checkpoint: checkpoint) {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) {
-                        Task {
-                            await vm.toggleAndUpdate(checkpoint, manager: liveActivityManager)
-                        }
+                let effectiveStart = vm.effectiveStartTime(for: checkpoint)
+                CheckpointRow(
+                    checkpoint: checkpoint,
+                    isActive: activeID == checkpoint.id,
+                    progress: CheckpointProgress.fraction(for: checkpoint, effectiveStart: effectiveStart, at: now),
+                    timeLabel: CheckpointProgress.timeLabel(for: checkpoint, effectiveStart: effectiveStart, at: now)
+                ) {
+                    Task {
+                        await vm.toggleAndUpdate(checkpoint, manager: liveActivityManager)
                     }
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
@@ -175,29 +186,67 @@ struct ActiveEventView: View {
 
 private struct CheckpointRow: View {
     let checkpoint: Checkpoint
+    let isActive: Bool
+    let progress: Double
+    let timeLabel: String
     let onToggle: () -> Void
 
     var body: some View {
         Button(action: onToggle) {
-            HStack(spacing: 12) {
-                Image(systemName: checkpoint.isCompleted ? "checkmark.circle.fill" : "circle")
-                    .font(.title3)
-                    .foregroundStyle(checkpoint.isCompleted ? .green : .secondary)
-                    .symbolEffect(.bounce, value: checkpoint.isCompleted)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 12) {
+                    icon
+                        .font(.title3)
+                        .symbolEffect(.bounce, value: checkpoint.isCompleted)
+                        .animation(.spring(response: 0.35, dampingFraction: 0.6), value: checkpoint.isCompleted)
 
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(checkpoint.name)
-                        .strikethrough(checkpoint.isCompleted)
-                        .foregroundStyle(checkpoint.isCompleted ? .secondary : .primary)
-                    Text("\(checkpoint.startTime.formatted(date: .omitted, time: .shortened)) · \(checkpoint.durationMinutes) min")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(checkpoint.name)
+                            .strikethrough(checkpoint.isCompleted)
+                            .foregroundStyle(checkpoint.isCompleted ? .secondary : .primary)
+                        Text("\(checkpoint.startTime.formatted(date: .omitted, time: .shortened)) · \(checkpoint.durationMinutes) min")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
                 }
+                .padding(.vertical, 2)
 
-                Spacer()
+                if isActive {
+                    progressBar
+                }
             }
-            .padding(.vertical, 2)
         }
         .buttonStyle(.plain)
+    }
+
+    private var icon: some View {
+        Group {
+            if checkpoint.isCompleted {
+                Image(systemName: "checkmark.circle.fill")
+                    .foregroundStyle(.green)
+            } else if isActive {
+                Image(systemName: "circle.fill")
+                    .foregroundStyle(.green)
+            } else {
+                Image(systemName: "circle")
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private var progressBar: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            ProgressView(value: progress)
+                .tint(.green)
+                .animation(.linear(duration: 1), value: progress)
+            Text(timeLabel)
+                .font(.caption2)
+                .foregroundStyle(.secondary)
+                .accessibilityLabel(timeLabel)
+        }
+        .padding(.leading, 35) // align with text, past the icon
+        .transition(.opacity.combined(with: .move(edge: .top)))
     }
 }

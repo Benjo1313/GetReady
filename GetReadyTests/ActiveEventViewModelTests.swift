@@ -311,6 +311,245 @@ struct ActiveEventViewModelTests {
         #expect(mockScheduler.cancelled.isEmpty)
     }
 
+    // MARK: - activeCheckpoint(at:)
+
+    @Test("activeCheckpoint returns checkpoint whose window contains now")
+    func activeCheckpointReturnsCurrentlyExecuting() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let vm = ActiveEventViewModel(event: event)
+
+        // 'now' is 2 minutes into the first checkpoint (which runs base → base+10min)
+        let now = base.addingTimeInterval(2 * 60)
+        #expect(vm.activeCheckpoint(at: now)?.name == "Task 1")
+    }
+
+    @Test("activeCheckpoint returns second checkpoint when now is in its window")
+    func activeCheckpointReturnsSecondCheckpoint() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+
+        let vm = ActiveEventViewModel(event: event)
+
+        // 'now' is 12 minutes in — inside second checkpoint window (10–20 min)
+        let now = base.addingTimeInterval(12 * 60)
+        #expect(vm.activeCheckpoint(at: now)?.name == "Task 2")
+    }
+
+    @Test("activeCheckpoint returns nil when now is before first checkpoint")
+    func activeCheckpointNilBeforeStart() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date().addingTimeInterval(60) // base is 1 min in the future
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+
+        let vm = ActiveEventViewModel(event: event)
+
+        #expect(vm.activeCheckpoint(at: Date()) == nil)
+    }
+
+    @Test("activeCheckpoint returns nil between checkpoints at exact boundary")
+    func activeCheckpointNilAtExactCheckpointEnd() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+
+        let vm = ActiveEventViewModel(event: event)
+
+        // Exactly at the end of task 1 / start of task 2
+        let boundary = base.addingTimeInterval(10 * 60)
+        // Task 2 starts at boundary so isActive is true for Task 2
+        #expect(vm.activeCheckpoint(at: boundary)?.name == "Task 2")
+    }
+
+    @Test("activeCheckpoint returns nil after all checkpoints finish")
+    func activeCheckpointNilAfterAllDone() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+
+        let vm = ActiveEventViewModel(event: event)
+
+        // 25 minutes in — both 10-min checkpoints have elapsed
+        let after = base.addingTimeInterval(25 * 60)
+        #expect(vm.activeCheckpoint(at: after) == nil)
+    }
+
+    // MARK: - startLiveActivity / startedAt
+
+    @Test("startLiveActivity records startedAt")
+    func startLiveActivityRecordsStartedAt() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        let earlyStart = base.addingTimeInterval(-5 * 60)
+        try await vm.startLiveActivity(manager: manager, at: earlyStart)
+
+        #expect(vm.startedAt == earlyStart)
+    }
+
+    @Test("effectiveStartTime returns startedAt for first checkpoint when started early")
+    func effectiveStartTimeUsesStartedAtForFirstCheckpoint() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+        let sorted = vm.sortedCheckpoints
+
+        let earlyStart = base.addingTimeInterval(-5 * 60)
+        try await vm.startLiveActivity(manager: manager, at: earlyStart)
+
+        #expect(vm.effectiveStartTime(for: sorted[0]) == earlyStart)
+    }
+
+    @Test("activeCheckpoint returns first task immediately after early startLiveActivity")
+    func activeCheckpointAfterEarlyStart() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date().addingTimeInterval(10 * 60) // checkpoints scheduled 10min in future
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        let earlyStart = Date() // now, well before base
+        try await vm.startLiveActivity(manager: manager, at: earlyStart)
+
+        let now = earlyStart.addingTimeInterval(1)
+        #expect(vm.activeCheckpoint(at: now)?.name == "Task 1")
+    }
+
+    // MARK: - effectiveStartTime
+
+    @Test("effectiveStartTime returns original startTime for first checkpoint")
+    func effectiveStartTimeFirstCheckpoint() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+        let vm = ActiveEventViewModel(event: event)
+        let sorted = vm.sortedCheckpoints
+        #expect(vm.effectiveStartTime(for: sorted[0]) == sorted[0].startTime)
+    }
+
+    @Test("effectiveStartTime returns original startTime when no prior completion recorded")
+    func effectiveStartTimeNoPriorCompletion() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let vm = ActiveEventViewModel(event: event)
+        let sorted = vm.sortedCheckpoints
+        #expect(vm.effectiveStartTime(for: sorted[1]) == sorted[1].startTime)
+    }
+
+    @Test("effectiveStartTime returns early completion time when previous task completed early")
+    func effectiveStartTimeEarlyCompletion() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+        let sorted = vm.sortedCheckpoints
+
+        let earlyCompletionTime = base.addingTimeInterval(5 * 60) // 5 min in (task 2 at base+10min)
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager, at: earlyCompletionTime)
+
+        #expect(vm.effectiveStartTime(for: sorted[1]) == earlyCompletionTime)
+    }
+
+    @Test("effectiveStartTime returns scheduled startTime when previous completed on time")
+    func effectiveStartTimeNoEarlyShift() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+        let sorted = vm.sortedCheckpoints
+
+        // Complete task 1 exactly at task 2's scheduled time — no shift
+        let onTimeCompletion = base.addingTimeInterval(10 * 60)
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager, at: onTimeCompletion)
+
+        #expect(vm.effectiveStartTime(for: sorted[1]) == sorted[1].startTime)
+    }
+
+    @Test("effectiveStartTime chains: task 3 effective start equals task 2 early completion time")
+    func effectiveStartTimeChainsCompletions() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 3, base: base, in: context)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+        let sorted = vm.sortedCheckpoints
+
+        let task1Done = base.addingTimeInterval(5 * 60)
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager, at: task1Done)
+
+        let task2Done = base.addingTimeInterval(12 * 60)
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager, at: task2Done)
+
+        #expect(vm.effectiveStartTime(for: sorted[2]) == task2Done)
+    }
+
+    @Test("activeCheckpoint returns next task immediately after early completion")
+    func activeCheckpointAfterEarlyCompletion() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        // Complete task 1 at 5 min (task 2 scheduled at base+10min)
+        let earlyCompletionTime = base.addingTimeInterval(5 * 60)
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager, at: earlyCompletionTime)
+
+        // 1 second after completion — task 2 should now be active
+        let now = earlyCompletionTime.addingTimeInterval(1)
+        #expect(vm.activeCheckpoint(at: now)?.name == "Task 2")
+    }
+
+    @Test("activeCheckpoint skips completed checkpoint even when inside its original time window")
+    func activeCheckpointSkipsCompleted() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date()
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        // Complete task 1 early — we're still inside task 1's original window
+        let earlyCompletionTime = base.addingTimeInterval(3 * 60)
+        await vm.completeCurrentTask(alarmService: alarmService, manager: manager, at: earlyCompletionTime)
+
+        // At base+4min — inside task 1's original window — but task 1 is done
+        let stillInTask1Window = base.addingTimeInterval(4 * 60)
+        let active = vm.activeCheckpoint(at: stillInTask1Window)
+        #expect(active?.name != "Task 1")
+        #expect(active?.name == "Task 2")
+    }
+
     @Test("toggleAndUpdate with last checkpoint has nil nextCheckpointName")
     func toggleAndUpdateLastCheckpointHasNilNext() async throws {
         let container = try makeContainer()

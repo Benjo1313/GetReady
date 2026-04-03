@@ -3,7 +3,16 @@ import Foundation
 import MapKit
 import CoreLocation
 import SwiftData
+import UserNotifications
 @testable import GetReady
+
+private final class ThrowingNotificationScheduler: NotificationScheduler, @unchecked Sendable {
+    func requestAuthorization() async throws -> Bool { true }
+    func schedule(_ request: UNNotificationRequest) async throws {
+        throw URLError(.unknown) // Simulates "not authorized" from UNUserNotificationCenter
+    }
+    func cancel(identifiers: [String]) async {}
+}
 
 @MainActor
 @Suite("CreateEventViewModel")
@@ -468,5 +477,24 @@ struct CreateEventViewModelTests {
         let events = try context.fetch(FetchDescriptor<Event>())
         #expect(events[0].latitude == nil)
         #expect(events[0].longitude == nil)
+    }
+
+    @Test("createEvent saves event even when alarm scheduling fails")
+    func createEventSucceedsWhenAlarmsFail() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: ThrowingNotificationScheduler())
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Night Out"
+        vm.arrivalTime = Date().addingTimeInterval(7200)
+        vm.tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 10)]
+
+        // Should not throw even though alarm scheduling fails
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events.count == 1)
+        #expect(events[0].name == "Night Out")
     }
 }
