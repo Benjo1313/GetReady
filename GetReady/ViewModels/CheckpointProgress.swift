@@ -4,11 +4,15 @@ import Foundation
 /// No SwiftUI dependency — all functions are deterministic given a `now` date.
 enum CheckpointProgress {
 
+    private static func scheduledEnd(for checkpoint: Checkpoint) -> Date {
+        checkpoint.startTime.addingTimeInterval(Double(checkpoint.durationMinutes) * 60)
+    }
+
     /// Progress fraction in [0.0, 1.0].
     /// - Returns 0.0 if `now` is before `startTime`.
     /// - Returns 1.0 if `now` is at or after `startTime + durationMinutes`.
     static func fraction(for checkpoint: Checkpoint, at now: Date) -> Double {
-        let total = Double(checkpoint.durationMinutes) * 60
+        let total = scheduledEnd(for: checkpoint).timeIntervalSince(checkpoint.startTime)
         guard total > 0 else { return 1.0 }
         let elapsed = now.timeIntervalSince(checkpoint.startTime)
         return max(0.0, min(1.0, elapsed / total))
@@ -16,7 +20,7 @@ enum CheckpointProgress {
 
     /// True when `now` is within `[startTime, startTime + durationMinutes)`.
     static func isActive(_ checkpoint: Checkpoint, at now: Date) -> Bool {
-        let end = checkpoint.startTime.addingTimeInterval(Double(checkpoint.durationMinutes) * 60)
+        let end = scheduledEnd(for: checkpoint)
         return now >= checkpoint.startTime && now < end
     }
 
@@ -28,20 +32,24 @@ enum CheckpointProgress {
         return "\(minutes):\(String(format: "%02d", seconds))"
     }
 
-    /// Human-readable label: `"2:35 elapsed · 7:25 remaining"`.
-    static func timeLabel(for checkpoint: Checkpoint, at now: Date) -> String {
-        let totalSeconds = checkpoint.durationMinutes * 60
-        let rawElapsed = Int(now.timeIntervalSince(checkpoint.startTime))
-        let elapsed = max(0, min(totalSeconds, rawElapsed))
-        let remaining = totalSeconds - elapsed
-        return "\(formatSeconds(elapsed)) elapsed · \(formatSeconds(remaining)) remaining"
+    /// Human-readable label: `"29 min left"`, `"< 1 min left"`, or `""` when past due.
+    static func remaining(for checkpoint: Checkpoint, at now: Date) -> String {
+        let remainingSeconds = Int(scheduledEnd(for: checkpoint).timeIntervalSince(now))
+        guard remainingSeconds > 0 else { return "" }
+        if remainingSeconds < 60 { return "< 1 min left" }
+        return "\(remainingSeconds / 60) min left"
+    }
+
+    /// Human-readable due-time label using the scheduled end.
+    static func dueTime(for checkpoint: Checkpoint) -> String {
+        "Due \(scheduledEnd(for: checkpoint).formatted(date: .omitted, time: .shortened))"
     }
 
     // MARK: - Effective-start overloads (for early completion cascade)
 
     /// Progress fraction using an overridden effective start time.
     static func fraction(for checkpoint: Checkpoint, effectiveStart: Date, at now: Date) -> Double {
-        let total = Double(checkpoint.durationMinutes) * 60
+        let total = scheduledEnd(for: checkpoint).timeIntervalSince(effectiveStart)
         guard total > 0 else { return 1.0 }
         let elapsed = now.timeIntervalSince(effectiveStart)
         return max(0.0, min(1.0, elapsed / total))
@@ -51,14 +59,5 @@ enum CheckpointProgress {
     static func isActive(_ checkpoint: Checkpoint, effectiveStart: Date, at now: Date) -> Bool {
         let end = effectiveStart.addingTimeInterval(Double(checkpoint.durationMinutes) * 60)
         return now >= effectiveStart && now < end
-    }
-
-    /// Human-readable label using an overridden effective start time.
-    static func timeLabel(for checkpoint: Checkpoint, effectiveStart: Date, at now: Date) -> String {
-        let totalSeconds = checkpoint.durationMinutes * 60
-        let rawElapsed = Int(now.timeIntervalSince(effectiveStart))
-        let elapsed = max(0, min(totalSeconds, rawElapsed))
-        let remaining = totalSeconds - elapsed
-        return "\(formatSeconds(elapsed)) elapsed · \(formatSeconds(remaining)) remaining"
     }
 }

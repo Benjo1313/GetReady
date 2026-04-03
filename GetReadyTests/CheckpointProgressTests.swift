@@ -129,41 +129,40 @@ struct CheckpointProgressTests {
         #expect(CheckpointProgress.formatSeconds(5) == "0:05")
     }
 
-    // MARK: - timeLabel(for:at:)
+    // MARK: - remaining(for:at:)
 
-    @Test("timeLabel shows zero elapsed at start")
-    func timeLabelAtStart() {
-        let start = Date()
-        let cp = makeCheckpoint(startTime: start, durationMinutes: 10)
-        let label = CheckpointProgress.timeLabel(for: cp, at: start)
-        #expect(label == "0:00 elapsed · 10:00 remaining")
+    @Test("remaining returns whole minutes left before the scheduled end")
+    func remainingShowsMinutesLeft() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let cp = makeCheckpoint(startTime: start, durationMinutes: 30)
+        let now = start.addingTimeInterval(60)
+        #expect(CheckpointProgress.remaining(for: cp, at: now) == "29 min left")
     }
 
-    @Test("timeLabel shows correct elapsed and remaining at midpoint")
-    func timeLabelAtMidpoint() {
-        let start = Date()
-        let cp = makeCheckpoint(startTime: start, durationMinutes: 10)
-        let mid = start.addingTimeInterval(5 * 60)
-        let label = CheckpointProgress.timeLabel(for: cp, at: mid)
-        #expect(label == "5:00 elapsed · 5:00 remaining")
+    @Test("remaining returns under one minute copy near deadline")
+    func remainingShowsLessThanOneMinute() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let cp = makeCheckpoint(startTime: start, durationMinutes: 30)
+        let now = start.addingTimeInterval((30 * 60) - 30)
+        #expect(CheckpointProgress.remaining(for: cp, at: now) == "< 1 min left")
     }
 
-    @Test("timeLabel shows full duration elapsed at end")
-    func timeLabelAtEnd() {
-        let start = Date()
-        let cp = makeCheckpoint(startTime: start, durationMinutes: 10)
-        let end = start.addingTimeInterval(10 * 60)
-        let label = CheckpointProgress.timeLabel(for: cp, at: end)
-        #expect(label == "10:00 elapsed · 0:00 remaining")
+    @Test("remaining returns empty string once checkpoint is past due")
+    func remainingEmptyWhenPastDue() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let cp = makeCheckpoint(startTime: start, durationMinutes: 30)
+        let now = start.addingTimeInterval((30 * 60) + 1)
+        #expect(CheckpointProgress.remaining(for: cp, at: now) == "")
     }
 
-    @Test("timeLabel clamps before start to all-remaining")
-    func timeLabelBeforeStart() {
-        let start = Date()
-        let cp = makeCheckpoint(startTime: start, durationMinutes: 5)
-        let before = start.addingTimeInterval(-60)
-        let label = CheckpointProgress.timeLabel(for: cp, at: before)
-        #expect(label == "0:00 elapsed · 5:00 remaining")
+    // MARK: - dueTime(for:)
+
+    @Test("dueTime uses the scheduled end time")
+    func dueTimeUsesScheduledEnd() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let cp = makeCheckpoint(startTime: start, durationMinutes: 30)
+        let scheduledEnd = start.addingTimeInterval(30 * 60)
+        #expect(CheckpointProgress.dueTime(for: cp) == "Due \(scheduledEnd.formatted(date: .omitted, time: .shortened))")
     }
 
     // MARK: - fraction(for:effectiveStart:at:)
@@ -176,13 +175,22 @@ struct CheckpointProgressTests {
         #expect(CheckpointProgress.fraction(for: cp, effectiveStart: early, at: early) == 0.0)
     }
 
-    @Test("fraction with effectiveStart is 0.5 at midpoint from effectiveStart")
-    func fractionEffectiveStartHalfAtMidpoint() {
-        let scheduled = Date().addingTimeInterval(5 * 60)
-        let early = Date()
+    @Test("fraction with effectiveStart uses scheduled end as denominator")
+    func fractionEffectiveStartUsesScheduledEndWindow() {
+        let scheduled = Date(timeIntervalSince1970: 3_600)
+        let early = scheduled.addingTimeInterval(-5 * 60)
         let cp = makeCheckpoint(startTime: scheduled, durationMinutes: 10)
-        let mid = early.addingTimeInterval(5 * 60)
-        #expect(CheckpointProgress.fraction(for: cp, effectiveStart: early, at: mid) == 0.5)
+        let now = early.addingTimeInterval(5 * 60)
+        #expect(abs(CheckpointProgress.fraction(for: cp, effectiveStart: early, at: now) - (1.0 / 3.0)) < 0.001)
+    }
+
+    @Test("fraction with effectiveStart reaches 1.0 at scheduled end")
+    func fractionEffectiveStartOneAtScheduledEnd() {
+        let scheduled = Date(timeIntervalSince1970: 3_600)
+        let early = scheduled.addingTimeInterval(-5 * 60)
+        let cp = makeCheckpoint(startTime: scheduled, durationMinutes: 10)
+        let scheduledEnd = scheduled.addingTimeInterval(10 * 60)
+        #expect(CheckpointProgress.fraction(for: cp, effectiveStart: early, at: scheduledEnd) == 1.0)
     }
 
     @Test("fraction with effectiveStart clamps to 0.0 before effectiveStart")
@@ -213,15 +221,4 @@ struct CheckpointProgressTests {
         #expect(CheckpointProgress.isActive(cp, effectiveStart: early, at: before) == false)
     }
 
-    // MARK: - timeLabel(for:effectiveStart:at:)
-
-    @Test("timeLabel with effectiveStart uses effectiveStart as baseline")
-    func timeLabelEffectiveStartUsesEffectiveStart() {
-        let scheduled = Date().addingTimeInterval(5 * 60)
-        let early = Date()
-        let cp = makeCheckpoint(startTime: scheduled, durationMinutes: 10)
-        let threeMinsIn = early.addingTimeInterval(3 * 60)
-        let label = CheckpointProgress.timeLabel(for: cp, effectiveStart: early, at: threeMinsIn)
-        #expect(label == "3:00 elapsed · 7:00 remaining")
-    }
 }
