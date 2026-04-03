@@ -4,6 +4,8 @@ import Foundation
 @MainActor
 final class ActiveEventViewModel {
     let event: Event
+    private(set) var startedAt: Date?
+    private(set) var completedAt: [UUID: Date] = [:]
 
     init(event: Event) {
         self.event = event
@@ -25,9 +27,40 @@ final class ActiveEventViewModel {
         checkpoint.isCompleted.toggle()
     }
 
+    /// Returns the first non-completed checkpoint whose effective time window contains `now`.
+    func activeCheckpoint(at now: Date) -> Checkpoint? {
+        sortedCheckpoints.first { checkpoint in
+            !checkpoint.isCompleted &&
+            CheckpointProgress.isActive(checkpoint, effectiveStart: effectiveStartTime(for: checkpoint), at: now)
+        }
+    }
+
+    /// Effective start time for a checkpoint.
+    /// - For the first checkpoint: `startedAt` if the user started early, otherwise `startTime`.
+    /// - For subsequent checkpoints: the previous checkpoint's completion time if completed early,
+    ///   otherwise `startTime`.
+    func effectiveStartTime(for checkpoint: Checkpoint) -> Date {
+        let sorted = sortedCheckpoints
+        guard let idx = sorted.firstIndex(where: { $0.id == checkpoint.id }) else {
+            return checkpoint.startTime
+        }
+        if idx == 0 {
+            if let started = startedAt, started < checkpoint.startTime {
+                return started
+            }
+            return checkpoint.startTime
+        }
+        let prev = sorted[idx - 1]
+        if let prevDone = completedAt[prev.id], prevDone < checkpoint.startTime {
+            return prevDone
+        }
+        return checkpoint.startTime
+    }
+
     // MARK: - Live Activity
 
-    @MainActor func startLiveActivity(manager: LiveActivityManager) async throws {
+    @MainActor func startLiveActivity(manager: LiveActivityManager, at startDate: Date = Date()) async throws {
+        startedAt = startDate
         let sorted = sortedCheckpoints
         guard let current = sorted.first(where: { !$0.isCompleted }) else { return }
         let next = checkpoint(after: current, in: sorted)
@@ -63,9 +96,14 @@ final class ActiveEventViewModel {
         await manager.update(state: state)
     }
 
-    @MainActor func completeCurrentTask(alarmService: AlarmService, manager: LiveActivityManager) async {
+    @MainActor func completeCurrentTask(
+        alarmService: AlarmService,
+        manager: LiveActivityManager,
+        at completionDate: Date = Date()
+    ) async {
         guard let current = nextCheckpoint else { return }
         let index = sortedCheckpoints.firstIndex(where: { $0.id == current.id }) ?? 0
+        completedAt[current.id] = completionDate
         await alarmService.cancelAlarm(forEventId: event.id, checkpointIndex: index)
         await toggleAndUpdate(current, manager: manager)
     }

@@ -52,7 +52,8 @@ final class CreateEventViewModel {
             event.checkpoints.append(checkpoint)
         }
 
-        try await alarmService.scheduleAlarms(for: scheduled, eventId: event.id)
+        try context.save()
+        try? await alarmService.scheduleAlarms(for: scheduled, eventId: event.id)
     }
 
     // MARK: - Travel ETA
