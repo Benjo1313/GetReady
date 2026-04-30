@@ -6,6 +6,7 @@ struct ActiveEventView: View {
     @State private var vm: ActiveEventViewModel
     @Environment(\.liveActivityManager) private var liveActivityManager
     @Environment(\.alarmService) private var alarmService
+    @Environment(\.taskExpirationScheduler) private var taskExpirationScheduler
 
     @State private var liveActivityStarted = false
     @State private var liveActivityError: String?
@@ -37,7 +38,17 @@ struct ActiveEventView: View {
         .animation(.easeInOut(duration: 0.3), value: liveActivityStarted)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { tick in
+            now = tick
+            Task {
+                await vm.autoAdvanceExpiredTasks(
+                    alarmService: alarmService,
+                    expirationScheduler: taskExpirationScheduler,
+                    manager: liveActivityManager,
+                    at: tick
+                )
+            }
+        }
         .task {
             if event.hasStarted && !vm.isComplete {
                 liveActivityStarted = true
@@ -244,7 +255,7 @@ private struct CheckpointRow: View {
                     Text(checkpoint.name)
                         .strikethrough(checkpoint.isCompleted)
                         .foregroundStyle(checkpoint.isCompleted ? .secondary : .primary)
-                    Text(effectiveStart.formatted(date: .omitted, time: .shortened))
+                    Text(CheckpointProgress.timeRange(for: checkpoint, effectiveStart: effectiveStart))
                         .font(.caption)
                         .foregroundStyle(isActive ? .green : .secondary)
                 }

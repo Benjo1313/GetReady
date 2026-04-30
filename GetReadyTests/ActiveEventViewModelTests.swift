@@ -230,12 +230,20 @@ struct ActiveEventViewModelTests {
 
         let mockScheduler = MockNotificationScheduler()
         let alarmService = AlarmService(scheduler: mockScheduler)
+        let expirationScheduler = TaskExpirationScheduler(
+            alarmService: alarmService,
+            nativeAlarmService: UnavailableNativeAlarmService()
+        )
         let manager = LiveActivityManager(client: MockLiveActivityClient())
         let vm = ActiveEventViewModel(event: event)
 
-        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+        await vm.completeCurrentTask(
+            alarmService: alarmService,
+            expirationScheduler: expirationScheduler,
+            manager: manager
+        )
 
-        #expect(mockScheduler.cancelled == ["\(event.id.uuidString)-0"])
+        #expect(mockScheduler.cancelled.contains("\(event.id.uuidString)-0-start"))
     }
 
     @Test("completeCurrentTask cancels alarm at index 1 when first checkpoint is already done")
@@ -248,12 +256,46 @@ struct ActiveEventViewModelTests {
 
         let mockScheduler = MockNotificationScheduler()
         let alarmService = AlarmService(scheduler: mockScheduler)
+        let expirationScheduler = TaskExpirationScheduler(
+            alarmService: alarmService,
+            nativeAlarmService: UnavailableNativeAlarmService()
+        )
         let manager = LiveActivityManager(client: MockLiveActivityClient())
         let vm = ActiveEventViewModel(event: event)
 
-        await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
+        await vm.completeCurrentTask(
+            alarmService: alarmService,
+            expirationScheduler: expirationScheduler,
+            manager: manager
+        )
 
-        #expect(mockScheduler.cancelled == ["\(event.id.uuidString)-1"])
+        #expect(mockScheduler.cancelled.contains("\(event.id.uuidString)-1-start"))
+    }
+
+    @Test("completeCurrentTask cancels start warning and expiration alerts for checkpoint")
+    func completeCurrentTaskCancelsAllAlertRoles() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let event = makeEvent(checkpointCount: 2, in: context)
+
+        let notificationScheduler = MockNotificationScheduler()
+        let alarmService = AlarmService(scheduler: notificationScheduler)
+        let expirationScheduler = TaskExpirationScheduler(
+            alarmService: alarmService,
+            nativeAlarmService: UnavailableNativeAlarmService()
+        )
+        let manager = LiveActivityManager(client: MockLiveActivityClient())
+        let vm = ActiveEventViewModel(event: event)
+
+        await vm.completeCurrentTask(
+            alarmService: alarmService,
+            expirationScheduler: expirationScheduler,
+            manager: manager
+        )
+
+        #expect(notificationScheduler.cancelled.contains("\(event.id.uuidString)-0-start"))
+        #expect(notificationScheduler.cancelled.contains("\(event.id.uuidString)-0-warning"))
+        #expect(notificationScheduler.cancelled.contains("\(event.id.uuidString)-0-expiration"))
     }
 
     @Test("completeCurrentTask updates live activity when more tasks remain")
@@ -309,6 +351,42 @@ struct ActiveEventViewModelTests {
         await vm.completeCurrentTask(alarmService: alarmService, manager: manager)
 
         #expect(mockScheduler.cancelled.isEmpty)
+    }
+
+    @Test("autoAdvanceExpiredTasks completes expired current checkpoint")
+    func autoAdvanceExpiredTasksCompletesExpiredCheckpoint() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let base = Date(timeIntervalSince1970: 10_000)
+        let event = makeEvent(checkpointCount: 2, base: base, in: context)
+
+        let notificationScheduler = MockNotificationScheduler()
+        let alarmService = AlarmService(scheduler: notificationScheduler)
+        let expirationScheduler = TaskExpirationScheduler(
+            alarmService: alarmService,
+            nativeAlarmService: UnavailableNativeAlarmService()
+        )
+        let activityClient = MockLiveActivityClient()
+        let manager = LiveActivityManager(client: activityClient)
+        let vm = ActiveEventViewModel(event: event)
+        try await vm.startLiveActivity(manager: manager, at: base)
+
+        let firstEnd = event.checkpoints
+            .sorted { $0.startTime < $1.startTime }[0]
+            .startTime
+            .addingTimeInterval(15 * 60)
+
+        await vm.autoAdvanceExpiredTasks(
+            alarmService: alarmService,
+            expirationScheduler: expirationScheduler,
+            manager: manager,
+            at: firstEnd
+        )
+
+        let sorted = vm.sortedCheckpoints
+        #expect(sorted[0].isCompleted == true)
+        #expect(sorted[1].isCompleted == false)
+        #expect(activityClient.updateCalls.last?.currentCheckpointName == "Task 2")
     }
 
     // MARK: - activeCheckpoint(at:)

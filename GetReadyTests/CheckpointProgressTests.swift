@@ -165,6 +165,29 @@ struct CheckpointProgressTests {
         #expect(CheckpointProgress.dueTime(for: cp) == "Due \(scheduledEnd.formatted(date: .omitted, time: .shortened))")
     }
 
+    // MARK: - timeRange(for:effectiveStart:)
+
+    @Test("timeRange uses the scheduled window when there is no early start")
+    func timeRangeUsesScheduledWindow() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let cp = makeCheckpoint(startTime: start, durationMinutes: 30)
+        let scheduledEnd = start.addingTimeInterval(30 * 60)
+        let expected = "\(start.formatted(date: .omitted, time: .shortened)) - \(scheduledEnd.formatted(date: .omitted, time: .shortened))"
+
+        #expect(CheckpointProgress.timeRange(for: cp, effectiveStart: start) == expected)
+    }
+
+    @Test("timeRange keeps the scheduled end when effectiveStart is early")
+    func timeRangeKeepsScheduledEndForEarlyStart() {
+        let scheduledStart = Date(timeIntervalSince1970: 3_600)
+        let earlyStart = scheduledStart.addingTimeInterval(-(6 * 60))
+        let cp = makeCheckpoint(startTime: scheduledStart, durationMinutes: 15)
+        let scheduledEnd = scheduledStart.addingTimeInterval(15 * 60)
+        let expected = "\(earlyStart.formatted(date: .omitted, time: .shortened)) - \(scheduledEnd.formatted(date: .omitted, time: .shortened))"
+
+        #expect(CheckpointProgress.timeRange(for: cp, effectiveStart: earlyStart) == expected)
+    }
+
     // MARK: - fraction(for:effectiveStart:at:)
 
     @Test("fraction with effectiveStart is 0.0 at effectiveStart")

@@ -31,6 +31,30 @@ final class CreateEventViewModel {
     }
 
     func createEvent(in context: ModelContext, alarmService: AlarmService) async throws {
+        let disabledSettings = TaskExpirationSettings(
+            expirationAlertsEnabled: false,
+            warningLeadTime: .off,
+            useNativeAlarmsWhenSupported: false,
+            alertPriority: .normal,
+            playSound: true
+        )
+        try await createEvent(
+            in: context,
+            alarmService: alarmService,
+            expirationScheduler: TaskExpirationScheduler(
+                alarmService: alarmService,
+                nativeAlarmService: UnavailableNativeAlarmService()
+            ),
+            expirationSettings: disabledSettings
+        )
+    }
+
+    func createEvent(
+        in context: ModelContext,
+        alarmService: AlarmService,
+        expirationScheduler: TaskExpirationScheduler,
+        expirationSettings: TaskExpirationSettings
+    ) async throws {
         let taskInputs = tasks.map { TaskInput(name: $0.name, durationMinutes: $0.defaultDurationMinutes) }
         let scheduled = ScheduleEngine.schedule(tasks: taskInputs, deadline: arrivalTime)
 
@@ -54,6 +78,7 @@ final class CreateEventViewModel {
 
         try context.save()
         try? await alarmService.scheduleAlarms(for: scheduled, eventId: event.id)
+        await expirationScheduler.scheduleAlerts(for: scheduled, eventId: event.id, settings: expirationSettings)
     }
 
     // MARK: - Travel ETA

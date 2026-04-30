@@ -45,6 +45,13 @@ enum CheckpointProgress {
         "Due \(scheduledEnd(for: checkpoint).formatted(date: .omitted, time: .shortened))"
     }
 
+    /// Human-readable start-end range using the effective start and fixed scheduled end.
+    static func timeRange(for checkpoint: Checkpoint, effectiveStart: Date) -> String {
+        let start = effectiveStart.formatted(date: .omitted, time: .shortened)
+        let end = scheduledEnd(for: checkpoint).formatted(date: .omitted, time: .shortened)
+        return "\(start) - \(end)"
+    }
+
     // MARK: - Effective-start overloads (for early completion cascade)
 
     /// Progress fraction using an overridden effective start time.

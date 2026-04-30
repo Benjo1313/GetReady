@@ -34,24 +34,44 @@ actor AlarmService {
         var identifiers: [String] = []
 
         for (index, checkpoint) in checkpoints.enumerated() {
-            let identifier = "\(eventId.uuidString)-\(index)"
+            let identifier = "\(eventId.uuidString)-\(index)-start"
             identifiers.append(identifier)
-
-            let content = UNMutableNotificationContent()
-            content.title = "GetReady"
-            content.body = checkpoint.name
-            content.sound = .default
-
-            let components = Calendar.current.dateComponents(
-                [.year, .month, .day, .hour, .minute, .second],
-                from: checkpoint.startTime
+            try await scheduleNotification(
+                identifier: identifier,
+                title: "GetReady",
+                body: checkpoint.name,
+                at: checkpoint.startTime,
+                priority: .normal,
+                soundEnabled: true
             )
-            let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
-            let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
-            try await scheduler.schedule(request)
         }
 
         scheduledIdentifiers[eventId] = identifiers
+    }
+
+    func scheduleNotification(
+        identifier: String,
+        title: String,
+        body: String,
+        at date: Date,
+        priority: ExpirationAlertPriority,
+        soundEnabled: Bool
+    ) async throws {
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = soundEnabled ? .default : nil
+        if priority == .high {
+            content.interruptionLevel = .timeSensitive
+        }
+
+        let components = Calendar.current.dateComponents(
+            [.year, .month, .day, .hour, .minute, .second],
+            from: date
+        )
+        let trigger = UNCalendarNotificationTrigger(dateMatching: components, repeats: false)
+        let request = UNNotificationRequest(identifier: identifier, content: content, trigger: trigger)
+        try await scheduler.schedule(request)
     }
 
     /// Cancels all pending notifications for the given event.
@@ -64,14 +84,18 @@ actor AlarmService {
     /// Cancels all alarms for an event by reconstructing identifiers from the checkpoint count.
     /// Safe to call even when the in-memory dictionary is empty (e.g. after app relaunch).
     func cancelAllAlarms(forEventId eventId: UUID, checkpointCount: Int) async {
-        let identifiers = (0..<checkpointCount).map { "\(eventId.uuidString)-\($0)" }
+        let identifiers = (0..<checkpointCount).map { "\(eventId.uuidString)-\($0)-start" }
         await scheduler.cancel(identifiers: identifiers)
         scheduledIdentifiers.removeValue(forKey: eventId)
     }
 
     /// Cancels the alarm for a single checkpoint by its sorted index.
     func cancelAlarm(forEventId eventId: UUID, checkpointIndex: Int) async {
-        let identifier = "\(eventId.uuidString)-\(checkpointIndex)"
+        let identifier = "\(eventId.uuidString)-\(checkpointIndex)-start"
         await scheduler.cancel(identifiers: [identifier])
+    }
+
+    func cancelNotifications(with identifiers: [String]) async {
+        await scheduler.cancel(identifiers: identifiers)
     }
 }

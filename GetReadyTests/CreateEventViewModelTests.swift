@@ -101,6 +101,43 @@ struct CreateEventViewModelTests {
         #expect(mock.scheduled.count == 3)
     }
 
+    @Test("createEvent schedules warning and expiration alerts when enabled")
+    func createEventSchedulesExpirationAlerts() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let mock = MockNotificationScheduler()
+        let alarmService = AlarmService(scheduler: mock)
+        let expirationScheduler = TaskExpirationScheduler(
+            alarmService: alarmService,
+            nativeAlarmService: UnavailableNativeAlarmService()
+        )
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Test"
+        vm.arrivalTime = Date().addingTimeInterval(7200)
+        vm.tasks = [TaskDefinition(name: "A", defaultDurationMinutes: 10)]
+
+        let settings = TaskExpirationSettings(
+            expirationAlertsEnabled: true,
+            warningLeadTime: .threeMinutes,
+            useNativeAlarmsWhenSupported: true,
+            alertPriority: .high,
+            playSound: true
+        )
+
+        try await vm.createEvent(
+            in: context,
+            alarmService: alarmService,
+            expirationScheduler: expirationScheduler,
+            expirationSettings: settings
+        )
+
+        #expect(mock.scheduled.count == 3)
+        #expect(mock.scheduled.contains { $0.identifier.hasSuffix("-start") })
+        #expect(mock.scheduled.contains { $0.identifier.hasSuffix("-warning") })
+        #expect(mock.scheduled.contains { $0.identifier.hasSuffix("-expiration") })
+    }
+
     @Test("checkpoints are ordered chronologically")
     func checkpointsChronologicalOrder() async throws {
         let container = try makeContainer()

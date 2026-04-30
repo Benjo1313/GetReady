@@ -101,11 +101,48 @@ final class ActiveEventViewModel {
         manager: LiveActivityManager,
         at completionDate: Date = Date()
     ) async {
+        await completeCurrentTask(
+            alarmService: alarmService,
+            expirationScheduler: TaskExpirationScheduler(
+                alarmService: alarmService,
+                nativeAlarmService: UnavailableNativeAlarmService()
+            ),
+            manager: manager,
+            at: completionDate
+        )
+    }
+
+    @MainActor func completeCurrentTask(
+        alarmService: AlarmService,
+        expirationScheduler: TaskExpirationScheduler,
+        manager: LiveActivityManager,
+        at completionDate: Date = Date()
+    ) async {
         guard let current = nextCheckpoint else { return }
         let index = sortedCheckpoints.firstIndex(where: { $0.id == current.id }) ?? 0
         completedAt[current.id] = completionDate
         await alarmService.cancelAlarm(forEventId: event.id, checkpointIndex: index)
+        await expirationScheduler.cancelAlerts(forEventId: event.id, checkpointIndex: index)
         await toggleAndUpdate(current, manager: manager)
+    }
+
+    @MainActor func autoAdvanceExpiredTasks(
+        alarmService: AlarmService,
+        expirationScheduler: TaskExpirationScheduler,
+        manager: LiveActivityManager,
+        at now: Date = Date()
+    ) async {
+        while let current = nextCheckpoint {
+            let scheduledEnd = current.startTime.addingTimeInterval(Double(current.durationMinutes) * 60)
+            guard now >= scheduledEnd else { return }
+
+            await completeCurrentTask(
+                alarmService: alarmService,
+                expirationScheduler: expirationScheduler,
+                manager: manager,
+                at: scheduledEnd
+            )
+        }
     }
 
     // MARK: - Private Helpers

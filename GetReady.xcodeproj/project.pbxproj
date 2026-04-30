@@ -11,28 +11,40 @@
 		057E822E09EB1FB480DCEC26 /* MapKitCompleterClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 084F8C1261E3D617CA58DC3C /* MapKitCompleterClient.swift */; };
 		0C998D130E6A932A76CB8314 /* TravelServiceEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D0371DB8B751CD11DF4F2A /* TravelServiceEnvironment.swift */; };
 		11DF2BE4BB0BB9165A39C0CF /* AlarmService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CA1BE155B51DA7B950DAB02 /* AlarmService.swift */; };
+		1C6BB46054A8CE5C11FF92B1 /* NativeAlarmService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A5CB6D30C1112706D303A9E /* NativeAlarmService.swift */; };
 		2D1E6C6E04F661DF3EB9CA44 /* Secrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = CD7C27165589401CB01BE314 /* Secrets.swift */; };
 		2EB4275CC9A25FB11134E5ED /* LiveActivityManagerEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9034167E8EAB6C5324EE21C /* LiveActivityManagerEnvironment.swift */; };
 		2F4299FE79632AE693E2181E /* CreateEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7BCAB8A58CA88C083E62963 /* CreateEventView.swift */; };
+		31EA4C9C2826F0E0B590F47D /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FBA2AB0B768571B4BB9BB09 /* SettingsView.swift */; };
 		3B3DF5A8C275AE919A4C2804 /* ScheduleEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2B16E7E777BCD1E4B2C3388 /* ScheduleEngine.swift */; };
+		4A0D90C69651F2590C062E57 /* UITestLaunchOptionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 41BA3DE33826C1A2DEE2B0CA /* UITestLaunchOptionsTests.swift */; };
 		4BDEE5AB481CF15AC56B1B21 /* CreateEventViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2D16823291EEDEAB046DC08 /* CreateEventViewModelTests.swift */; };
 		4E86777A9AD7D86524E7A781 /* UserNotifications.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2840203252000E11AD08D9C6 /* UserNotifications.framework */; };
 		50787322EE012D51946432EF /* GetReadyApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43446AFFAFAB85D630129C70 /* GetReadyApp.swift */; };
 		51A9BDDABD332AABE3E18C19 /* QuestionnaireModelsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F837CAA12B4D0CD217F3CEF2 /* QuestionnaireModelsTests.swift */; };
 		5656B1DB0DC8D5AA44396994 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 372426976EDB259644BBE44F /* ContentView.swift */; };
+		56FE479EE6EFB75FEA54F913 /* TaskExpirationSchedulerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFA5B7CA37411DDBE39676B3 /* TaskExpirationSchedulerTests.swift */; };
 		57B0926A64C8C8FBB388FC50 /* HomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8D44F85E07991606EF6964B /* HomeView.swift */; };
 		58E15170A9CB2EC654B90A0B /* CheckpointProgressTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 158A0F240075DF4B47979625 /* CheckpointProgressTests.swift */; };
 		59FFEF1A0CE670BA5FDBD72C /* GetReadyWidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A5FE345EA3743C2A5CE855A /* GetReadyWidgetBundle.swift */; };
 		607A6A752E8F5CF58E73431F /* LiveActivityManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB06E3D5AF62EEA83BB245A /* LiveActivityManager.swift */; };
 		648FFF9197C34E550780B4BC /* ActiveEventViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 789BC52FDDD3E29512DFB020 /* ActiveEventViewModel.swift */; };
+		6612AA8D76BA2C20451CCE3E /* GetReadyUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C62442914FD26F1DA0BDB6 /* GetReadyUITestCase.swift */; };
+		68B251A59D2DD0420840E117 /* NativeAlarmServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D5C3C82006EA40447E2BC9 /* NativeAlarmServiceTests.swift */; };
+		6E6971A9E56749ADDE767C42 /* TaskExpirationSettingsEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA0401B6F5DCFDACB732521 /* TaskExpirationSettingsEnvironment.swift */; };
 		70E94802D0BDF31E4EE5B135 /* TravelService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 159ACC62E6E7058088C83B1C /* TravelService.swift */; };
 		7360EB654D664FB692087806 /* GetReadyAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988DE3D81A29E3E85B7FC5F /* GetReadyAttributes.swift */; };
+		7365EE5AEFFC5C0DFFE10CC4 /* AlarmDiagnosticsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C8DBE9C971F118791D559B /* AlarmDiagnosticsStore.swift */; };
 		7B48AEBE9086E9ED90E2EF82 /* AIServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 29E476123547C6A4DA75C0B1 /* AIServiceTests.swift */; };
 		7E23121AFB7FCFAB5475D022 /* Checkpoint.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A86972B33E3F898C8DA9946 /* Checkpoint.swift */; };
+		7EBB1B112DC002B0BCC37D37 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93277B057FF0ED2AED52A4E9 /* AppRootView.swift */; };
 		7F743D2817863D1DD9D17BC9 /* BuiltInTemplates.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3BF100B6EEF8741C789B226F /* BuiltInTemplates.swift */; };
 		8184A790E1ACF0E039E035C2 /* LocationSearchViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2BB945A5DE295ADF1122C85 /* LocationSearchViewModel.swift */; };
 		8BD6C8BBCC912BC1432183DD /* AIServiceEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED8FBD18BC7340131D6AD6C2 /* AIServiceEnvironment.swift */; };
 		933F1DC2E6D59BF22BDF783A /* ScheduleEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3F4FECDFBCF02A611B667A8D /* ScheduleEngineTests.swift */; };
+		9A14E6F999E368BE3BFB0253 /* AlarmDiagnosticsEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F8D3E2112E1ADEEBBAEE39 /* AlarmDiagnosticsEnvironment.swift */; };
+		9C6CD704310AB059BCA06519 /* UITestBootstrapTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F22AEA09EFB87B90BF49813 /* UITestBootstrapTests.swift */; };
+		A3207650AC757AE65BDF3565 /* TaskExpirationSettingsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 485C84DF1E78C0649953E443 /* TaskExpirationSettingsStoreTests.swift */; };
 		A5B86C57372DE1E8A6CA2663 /* CheckpointProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A74F9BE03E54B71F0ACF0263 /* CheckpointProgress.swift */; };
 		A7F4DD73A24D82EB2982909B /* QuestionKind.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8908E708BCCA9F732F29D405 /* QuestionKind.swift */; };
 		A9F710FD7BAE39CC341B6DE1 /* ActiveEventView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB6E258514C94EC8BE5E4940 /* ActiveEventView.swift */; };
@@ -43,23 +55,38 @@
 		C12DBDF5601D1E093135F12F /* LiveActivityManagerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 393E624EB3156D408D98C00B /* LiveActivityManagerTests.swift */; };
 		C6A32B9F35B9F04EE2F6BC19 /* CreateEventViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8A7C4657DCB9D6422E0DB4 /* CreateEventViewModel.swift */; };
 		CABCF8665BBC36EF267A36C9 /* SwiftData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EB3898709F78366BB94B2E4C /* SwiftData.framework */; };
+		D7D1BE293841DD90ABC071C4 /* TaskExpirationSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9610519A7F20BA4A9871F5AA /* TaskExpirationSettingsStore.swift */; };
 		D9B91CAD75797A9A6A113E4F /* AlarmServiceEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAE9B4994E6E963148C731EA /* AlarmServiceEnvironment.swift */; };
 		DF15AACB1A40D2F43897FC4A /* AlarmServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E80C0D1D1684A23170729B4C /* AlarmServiceTests.swift */; };
+		DF722BC814EDA3BAEE543896 /* GetReadySmokeUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 627A6C0B00D1DE3685C3AA21 /* GetReadySmokeUITests.swift */; };
 		E0850C856C542D9239681069 /* QuestionnaireViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E6124935786BEABDCB2BDA /* QuestionnaireViewModel.swift */; };
 		E197A9D2EE172B8422BA7A51 /* LocationSearchViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8937E12C8BF7B67497408B09 /* LocationSearchViewModelTests.swift */; };
 		E1EAA6FF46212868788BB26E /* QuestionnaireViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7A9A7E890040DA5E12B113B /* QuestionnaireViewModelTests.swift */; };
 		E457238A1642746B8897F8F6 /* Template.swift in Sources */ = {isa = PBXBuildFile; fileRef = AFD1F49930CFCCB13B6E7F76 /* Template.swift */; };
 		E469C7BD2AF9C3C6384A76B8 /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 023BAFD138D76F96920DBF54 /* OnboardingView.swift */; };
+		E49EE8D33BDA8483EF13BEB3 /* TaskExpirationScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7DEA5AF0EF8936BA57177E0 /* TaskExpirationScheduler.swift */; };
+		E8E62B6FCFF6CE848F040851 /* TaskExpirationSchedulerEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 03812F7CAB0A58B28F00CE72 /* TaskExpirationSchedulerEnvironment.swift */; };
 		E9B85C7F2EA5B07F60262565 /* QuestionnaireStep.swift in Sources */ = {isa = PBXBuildFile; fileRef = 24B96F669A432B6270F4F6F9 /* QuestionnaireStep.swift */; };
 		EF5986E258562F03C3A277DB /* Event.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB72987E143B82B9C0C9A1C /* Event.swift */; };
+		F0FB88E8EAAB645103924F1C /* AlarmKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AE70949A9EF03D83F3F3C1E1 /* AlarmKit.framework */; };
 		F1E6614E5C9077A9D4857625 /* Secrets.swift.example in Resources */ = {isa = PBXBuildFile; fileRef = A37D358A8E31AF569F30FE5C /* Secrets.swift.example */; };
 		F37D48C6C321A27492B21AEB /* LocationCompleterClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7498404946A46E0BC831DF63 /* LocationCompleterClient.swift */; };
 		F4431862527F0AB0982C8240 /* GetReadyAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = B988DE3D81A29E3E85B7FC5F /* GetReadyAttributes.swift */; };
+		F4C37C02D96638F2A525A760 /* UITestBootstrap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2ED5DEE7D2DE390FBF706261 /* UITestBootstrap.swift */; };
+		F6FC29B03097B19BBB867B9D /* AlarmDiagnosticsStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49ECDC3D1A0002EFE83CED3F /* AlarmDiagnosticsStoreTests.swift */; };
 		FA660532BC6247FB7C0B867E /* QuestionnaireModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C8B42290C1CD51DA6C5B57 /* QuestionnaireModels.swift */; };
 		FB00FC65325894EFEECAE7AE /* QuestionnaireQuestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D7DDF55A40DF238027AA99 /* QuestionnaireQuestionsTests.swift */; };
+		FB628970AA8CB159FD4294F8 /* UITestLaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE98D498B8015B0F1B41F05B /* UITestLaunchOptions.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		13DA64240A9E0F9C48DD2F8D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 346BD5CC9679B8231C159344 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 804A9E4260FE70E78BFE69A8;
+			remoteInfo = GetReady;
+		};
 		BFEEA7FC54E41A5E5F0E4EB4 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 346BD5CC9679B8231C159344 /* Project object */;
@@ -71,6 +98,7 @@
 
 /* Begin PBXFileReference section */
 		023BAFD138D76F96920DBF54 /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		03812F7CAB0A58B28F00CE72 /* TaskExpirationSchedulerEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationSchedulerEnvironment.swift; sourceTree = "<group>"; };
 		084F8C1261E3D617CA58DC3C /* MapKitCompleterClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MapKitCompleterClient.swift; sourceTree = "<group>"; };
 		158A0F240075DF4B47979625 /* CheckpointProgressTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpointProgressTests.swift; sourceTree = "<group>"; };
 		159ACC62E6E7058088C83B1C /* TravelService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelService.swift; sourceTree = "<group>"; };
@@ -79,46 +107,67 @@
 		24B96F669A432B6270F4F6F9 /* QuestionnaireStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireStep.swift; sourceTree = "<group>"; };
 		2840203252000E11AD08D9C6 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		29E476123547C6A4DA75C0B1 /* AIServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceTests.swift; sourceTree = "<group>"; };
+		2A5CB6D30C1112706D303A9E /* NativeAlarmService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAlarmService.swift; sourceTree = "<group>"; };
+		2ED5DEE7D2DE390FBF706261 /* UITestBootstrap.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestBootstrap.swift; sourceTree = "<group>"; };
+		2FBA2AB0B768571B4BB9BB09 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		372426976EDB259644BBE44F /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		393E624EB3156D408D98C00B /* LiveActivityManagerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManagerTests.swift; sourceTree = "<group>"; };
 		3A5FE345EA3743C2A5CE855A /* GetReadyWidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyWidgetBundle.swift; sourceTree = "<group>"; };
 		3BF100B6EEF8741C789B226F /* BuiltInTemplates.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BuiltInTemplates.swift; sourceTree = "<group>"; };
 		3F4FECDFBCF02A611B667A8D /* ScheduleEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEngineTests.swift; sourceTree = "<group>"; };
+		41BA3DE33826C1A2DEE2B0CA /* UITestLaunchOptionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestLaunchOptionsTests.swift; sourceTree = "<group>"; };
 		43446AFFAFAB85D630129C70 /* GetReadyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyApp.swift; sourceTree = "<group>"; };
+		485C84DF1E78C0649953E443 /* TaskExpirationSettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationSettingsStoreTests.swift; sourceTree = "<group>"; };
+		49ECDC3D1A0002EFE83CED3F /* AlarmDiagnosticsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmDiagnosticsStoreTests.swift; sourceTree = "<group>"; };
+		4BA0401B6F5DCFDACB732521 /* TaskExpirationSettingsEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationSettingsEnvironment.swift; sourceTree = "<group>"; };
 		5C8A7C4657DCB9D6422E0DB4 /* CreateEventViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateEventViewModel.swift; sourceTree = "<group>"; };
 		5CB72987E143B82B9C0C9A1C /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
+		627A6C0B00D1DE3685C3AA21 /* GetReadySmokeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadySmokeUITests.swift; sourceTree = "<group>"; };
+		62C62442914FD26F1DA0BDB6 /* GetReadyUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyUITestCase.swift; sourceTree = "<group>"; };
+		67F8D3E2112E1ADEEBBAEE39 /* AlarmDiagnosticsEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmDiagnosticsEnvironment.swift; sourceTree = "<group>"; };
 		7498404946A46E0BC831DF63 /* LocationCompleterClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationCompleterClient.swift; sourceTree = "<group>"; };
 		789BC52FDDD3E29512DFB020 /* ActiveEventViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveEventViewModel.swift; sourceTree = "<group>"; };
-		78F3F04081CD9929727E97C2 /* GetReady.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = GetReady.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		78F3F04081CD9929727E97C2 /* GetReady.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = GetReady.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		85DFE589BDF6EE51BDDF2C84 /* ActiveEventViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveEventViewModelTests.swift; sourceTree = "<group>"; };
 		8908E708BCCA9F732F29D405 /* QuestionKind.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionKind.swift; sourceTree = "<group>"; };
 		8937E12C8BF7B67497408B09 /* LocationSearchViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationSearchViewModelTests.swift; sourceTree = "<group>"; };
 		8B88E99206E702CBA8F478F4 /* GetReadyTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GetReadyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8CA1BE155B51DA7B950DAB02 /* AlarmService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmService.swift; sourceTree = "<group>"; };
+		8F22AEA09EFB87B90BF49813 /* UITestBootstrapTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestBootstrapTests.swift; sourceTree = "<group>"; };
 		8FABB09933133CAEAF980F06 /* GetReadyLiveActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyLiveActivity.swift; sourceTree = "<group>"; };
 		90D0371DB8B751CD11DF4F2A /* TravelServiceEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelServiceEnvironment.swift; sourceTree = "<group>"; };
 		90E6124935786BEABDCB2BDA /* QuestionnaireViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireViewModel.swift; sourceTree = "<group>"; };
+		93277B057FF0ED2AED52A4E9 /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
+		9610519A7F20BA4A9871F5AA /* TaskExpirationSettingsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationSettingsStore.swift; sourceTree = "<group>"; };
 		A0D3C67C2A8143C89485ACA9 /* AIService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIService.swift; sourceTree = "<group>"; };
-		A37D358A8E31AF569F30FE5C /* Secrets.swift.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Secrets.swift.example; sourceTree = "<group>"; };
+		A37D358A8E31AF569F30FE5C /* Secrets.swift.example */ = {isa = PBXFileReference; path = Secrets.swift.example; sourceTree = "<group>"; };
 		A74F9BE03E54B71F0ACF0263 /* CheckpointProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CheckpointProgress.swift; sourceTree = "<group>"; };
 		A7A9A7E890040DA5E12B113B /* QuestionnaireViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireViewModelTests.swift; sourceTree = "<group>"; };
 		A8D44F85E07991606EF6964B /* HomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HomeView.swift; sourceTree = "<group>"; };
 		A9034167E8EAB6C5324EE21C /* LiveActivityManagerEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManagerEnvironment.swift; sourceTree = "<group>"; };
 		AB6E258514C94EC8BE5E4940 /* ActiveEventView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveEventView.swift; sourceTree = "<group>"; };
+		AE70949A9EF03D83F3F3C1E1 /* AlarmKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AlarmKit.framework; path = System/Library/Frameworks/AlarmKit.framework; sourceTree = SDKROOT; };
+		AE98D498B8015B0F1B41F05B /* UITestLaunchOptions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestLaunchOptions.swift; sourceTree = "<group>"; };
 		AFD1F49930CFCCB13B6E7F76 /* Template.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Template.swift; sourceTree = "<group>"; };
+		B0C84E449A248C2255689468 /* GetReadyUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = GetReadyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B7DEA5AF0EF8936BA57177E0 /* TaskExpirationScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationScheduler.swift; sourceTree = "<group>"; };
 		B988DE3D81A29E3E85B7FC5F /* GetReadyAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyAttributes.swift; sourceTree = "<group>"; };
+		C4D5C3C82006EA40447E2BC9 /* NativeAlarmServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAlarmServiceTests.swift; sourceTree = "<group>"; };
 		C7BCAB8A58CA88C083E62963 /* CreateEventView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateEventView.swift; sourceTree = "<group>"; };
 		CD7C27165589401CB01BE314 /* Secrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Secrets.swift; sourceTree = "<group>"; };
 		CEB06E3D5AF62EEA83BB245A /* LiveActivityManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveActivityManager.swift; sourceTree = "<group>"; };
 		D2BB945A5DE295ADF1122C85 /* LocationSearchViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocationSearchViewModel.swift; sourceTree = "<group>"; };
 		D8848EE357426A76A8478EBF /* TravelServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TravelServiceTests.swift; sourceTree = "<group>"; };
+		D9C8DBE9C971F118791D559B /* AlarmDiagnosticsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmDiagnosticsStore.swift; sourceTree = "<group>"; };
 		DAE9B4994E6E963148C731EA /* AlarmServiceEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmServiceEnvironment.swift; sourceTree = "<group>"; };
 		E2B16E7E777BCD1E4B2C3388 /* ScheduleEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEngine.swift; sourceTree = "<group>"; };
 		E2D16823291EEDEAB046DC08 /* CreateEventViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateEventViewModelTests.swift; sourceTree = "<group>"; };
+		E4CBF11B57FF97918F6E4B98 /* GetReady.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = GetReady.entitlements; sourceTree = "<group>"; };
 		E80C0D1D1684A23170729B4C /* AlarmServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmServiceTests.swift; sourceTree = "<group>"; };
 		E9C8B42290C1CD51DA6C5B57 /* QuestionnaireModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireModels.swift; sourceTree = "<group>"; };
 		EB3898709F78366BB94B2E4C /* SwiftData.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftData.framework; path = System/Library/Frameworks/SwiftData.framework; sourceTree = SDKROOT; };
 		ED8FBD18BC7340131D6AD6C2 /* AIServiceEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIServiceEnvironment.swift; sourceTree = "<group>"; };
+		EFA5B7CA37411DDBE39676B3 /* TaskExpirationSchedulerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationSchedulerTests.swift; sourceTree = "<group>"; };
 		F837CAA12B4D0CD217F3CEF2 /* QuestionnaireModelsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireModelsTests.swift; sourceTree = "<group>"; };
 		F9B9BE328F14BB87BBDFDFD3 /* QuestionnaireQuestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireQuestions.swift; sourceTree = "<group>"; };
 		FF5051CB04C84FFF880ADFFF /* GetReadyWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = GetReadyWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -131,6 +180,7 @@
 			files = (
 				CABCF8665BBC36EF267A36C9 /* SwiftData.framework in Frameworks */,
 				4E86777A9AD7D86524E7A781 /* UserNotifications.framework in Frameworks */,
+				F0FB88E8EAAB645103924F1C /* AlarmKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -145,13 +195,24 @@
 				A8D44F85E07991606EF6964B /* HomeView.swift */,
 				023BAFD138D76F96920DBF54 /* OnboardingView.swift */,
 				24B96F669A432B6270F4F6F9 /* QuestionnaireStep.swift */,
+				2FBA2AB0B768571B4BB9BB09 /* SettingsView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		2B1CCAF4D61575D8C07F4B9B /* GetReadyUITests */ = {
+			isa = PBXGroup;
+			children = (
+				627A6C0B00D1DE3685C3AA21 /* GetReadySmokeUITests.swift */,
+				62C62442914FD26F1DA0BDB6 /* GetReadyUITestCase.swift */,
+			);
+			path = GetReadyUITests;
 			sourceTree = "<group>";
 		};
 		2FCAAEDC7A7E416F66144C92 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				AE70949A9EF03D83F3F3C1E1 /* AlarmKit.framework */,
 				EB3898709F78366BB94B2E4C /* SwiftData.framework */,
 				2840203252000E11AD08D9C6 /* UserNotifications.framework */,
 			);
@@ -170,10 +231,13 @@
 			isa = PBXGroup;
 			children = (
 				A0D3C67C2A8143C89485ACA9 /* AIService.swift */,
+				D9C8DBE9C971F118791D559B /* AlarmDiagnosticsStore.swift */,
 				8CA1BE155B51DA7B950DAB02 /* AlarmService.swift */,
 				CEB06E3D5AF62EEA83BB245A /* LiveActivityManager.swift */,
 				084F8C1261E3D617CA58DC3C /* MapKitCompleterClient.swift */,
+				2A5CB6D30C1112706D303A9E /* NativeAlarmService.swift */,
 				E2B16E7E777BCD1E4B2C3388 /* ScheduleEngine.swift */,
+				B7DEA5AF0EF8936BA57177E0 /* TaskExpirationScheduler.swift */,
 				159ACC62E6E7058088C83B1C /* TravelService.swift */,
 			);
 			path = Services;
@@ -197,6 +261,7 @@
 				7498404946A46E0BC831DF63 /* LocationCompleterClient.swift */,
 				D2BB945A5DE295ADF1122C85 /* LocationSearchViewModel.swift */,
 				90E6124935786BEABDCB2BDA /* QuestionnaireViewModel.swift */,
+				9610519A7F20BA4A9871F5AA /* TaskExpirationSettingsStore.swift */,
 			);
 			path = ViewModels;
 			sourceTree = "<group>";
@@ -204,6 +269,7 @@
 		6B73970C82B1026B87AD817F /* GetReady */ = {
 			isa = PBXGroup;
 			children = (
+				E4CBF11B57FF97918F6E4B98 /* GetReady.entitlements */,
 				C22FE18603320D199BC454C1 /* App */,
 				BF6B62446ACC849177E16BDA /* Config */,
 				A61599238C27E7421C033C27 /* Models */,
@@ -249,11 +315,17 @@
 			isa = PBXGroup;
 			children = (
 				ED8FBD18BC7340131D6AD6C2 /* AIServiceEnvironment.swift */,
+				67F8D3E2112E1ADEEBBAEE39 /* AlarmDiagnosticsEnvironment.swift */,
 				DAE9B4994E6E963148C731EA /* AlarmServiceEnvironment.swift */,
+				93277B057FF0ED2AED52A4E9 /* AppRootView.swift */,
 				372426976EDB259644BBE44F /* ContentView.swift */,
 				43446AFFAFAB85D630129C70 /* GetReadyApp.swift */,
 				A9034167E8EAB6C5324EE21C /* LiveActivityManagerEnvironment.swift */,
+				03812F7CAB0A58B28F00CE72 /* TaskExpirationSchedulerEnvironment.swift */,
+				4BA0401B6F5DCFDACB732521 /* TaskExpirationSettingsEnvironment.swift */,
 				90D0371DB8B751CD11DF4F2A /* TravelServiceEnvironment.swift */,
+				2ED5DEE7D2DE390FBF706261 /* UITestBootstrap.swift */,
+				AE98D498B8015B0F1B41F05B /* UITestLaunchOptions.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -263,6 +335,7 @@
 			children = (
 				78F3F04081CD9929727E97C2 /* GetReady.app */,
 				8B88E99206E702CBA8F478F4 /* GetReadyTests.xctest */,
+				B0C84E449A248C2255689468 /* GetReadyUITests.xctest */,
 				FF5051CB04C84FFF880ADFFF /* GetReadyWidget.appex */,
 			);
 			name = Products;
@@ -273,6 +346,7 @@
 			children = (
 				6B73970C82B1026B87AD817F /* GetReady */,
 				F701E6290D7E05FCA5BF224D /* GetReadyTests */,
+				2B1CCAF4D61575D8C07F4B9B /* GetReadyUITests */,
 				B33BDD3F296881F518406E5B /* GetReadyWidget */,
 				46347BBF74F8E5A2DD65EE64 /* Shared */,
 				2FCAAEDC7A7E416F66144C92 /* Frameworks */,
@@ -285,16 +359,22 @@
 			children = (
 				85DFE589BDF6EE51BDDF2C84 /* ActiveEventViewModelTests.swift */,
 				29E476123547C6A4DA75C0B1 /* AIServiceTests.swift */,
+				49ECDC3D1A0002EFE83CED3F /* AlarmDiagnosticsStoreTests.swift */,
 				E80C0D1D1684A23170729B4C /* AlarmServiceTests.swift */,
 				158A0F240075DF4B47979625 /* CheckpointProgressTests.swift */,
 				E2D16823291EEDEAB046DC08 /* CreateEventViewModelTests.swift */,
 				393E624EB3156D408D98C00B /* LiveActivityManagerTests.swift */,
 				8937E12C8BF7B67497408B09 /* LocationSearchViewModelTests.swift */,
+				C4D5C3C82006EA40447E2BC9 /* NativeAlarmServiceTests.swift */,
 				F837CAA12B4D0CD217F3CEF2 /* QuestionnaireModelsTests.swift */,
 				23D7DDF55A40DF238027AA99 /* QuestionnaireQuestionsTests.swift */,
 				A7A9A7E890040DA5E12B113B /* QuestionnaireViewModelTests.swift */,
 				3F4FECDFBCF02A611B667A8D /* ScheduleEngineTests.swift */,
+				EFA5B7CA37411DDBE39676B3 /* TaskExpirationSchedulerTests.swift */,
+				485C84DF1E78C0649953E443 /* TaskExpirationSettingsStoreTests.swift */,
 				D8848EE357426A76A8478EBF /* TravelServiceTests.swift */,
+				8F22AEA09EFB87B90BF49813 /* UITestBootstrapTests.swift */,
+				41BA3DE33826C1A2DEE2B0CA /* UITestLaunchOptionsTests.swift */,
 			);
 			path = GetReadyTests;
 			sourceTree = "<group>";
@@ -319,6 +399,24 @@
 			productName = GetReadyTests;
 			productReference = 8B88E99206E702CBA8F478F4 /* GetReadyTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		69E11D7530B4FD283ECF0072 /* GetReadyUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BB6A7C136413E78E51279C15 /* Build configuration list for PBXNativeTarget "GetReadyUITests" */;
+			buildPhases = (
+				8AF5EF4857851443E124954B /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				FB809F0A4CC465BA4C36D2BA /* PBXTargetDependency */,
+			);
+			name = GetReadyUITests;
+			packageProductDependencies = (
+			);
+			productName = GetReadyUITests;
+			productReference = B0C84E449A248C2255689468 /* GetReadyUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 		804A9E4260FE70E78BFE69A8 /* GetReady */ = {
 			isa = PBXNativeTarget;
@@ -364,6 +462,11 @@
 			attributes = {
 				BuildIndependentTargetsInParallel = YES;
 				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					69E11D7530B4FD283ECF0072 = {
+						TestTargetID = 804A9E4260FE70E78BFE69A8;
+					};
+				};
 			};
 			buildConfigurationList = 181AAAFAABBB70B635EA5BF2 /* Build configuration list for PBXProject "GetReady" */;
 			developmentRegion = en;
@@ -381,6 +484,7 @@
 			targets = (
 				804A9E4260FE70E78BFE69A8 /* GetReady */,
 				49768D04618331D5275EC5AD /* GetReadyTests */,
+				69E11D7530B4FD283ECF0072 /* GetReadyUITests */,
 				937601282F206C13331527C8 /* GetReadyWidget */,
 			);
 		};
@@ -416,8 +520,11 @@
 				8BD6C8BBCC912BC1432183DD /* AIServiceEnvironment.swift in Sources */,
 				A9F710FD7BAE39CC341B6DE1 /* ActiveEventView.swift in Sources */,
 				648FFF9197C34E550780B4BC /* ActiveEventViewModel.swift in Sources */,
+				9A14E6F999E368BE3BFB0253 /* AlarmDiagnosticsEnvironment.swift in Sources */,
+				7365EE5AEFFC5C0DFFE10CC4 /* AlarmDiagnosticsStore.swift in Sources */,
 				11DF2BE4BB0BB9165A39C0CF /* AlarmService.swift in Sources */,
 				D9B91CAD75797A9A6A113E4F /* AlarmServiceEnvironment.swift in Sources */,
+				7EBB1B112DC002B0BCC37D37 /* AppRootView.swift in Sources */,
 				7F743D2817863D1DD9D17BC9 /* BuiltInTemplates.swift in Sources */,
 				7E23121AFB7FCFAB5475D022 /* Checkpoint.swift in Sources */,
 				A5B86C57372DE1E8A6CA2663 /* CheckpointProgress.swift in Sources */,
@@ -433,6 +540,7 @@
 				F37D48C6C321A27492B21AEB /* LocationCompleterClient.swift in Sources */,
 				8184A790E1ACF0E039E035C2 /* LocationSearchViewModel.swift in Sources */,
 				057E822E09EB1FB480DCEC26 /* MapKitCompleterClient.swift in Sources */,
+				1C6BB46054A8CE5C11FF92B1 /* NativeAlarmService.swift in Sources */,
 				E469C7BD2AF9C3C6384A76B8 /* OnboardingView.swift in Sources */,
 				A7F4DD73A24D82EB2982909B /* QuestionKind.swift in Sources */,
 				FA660532BC6247FB7C0B867E /* QuestionnaireModels.swift in Sources */,
@@ -441,9 +549,16 @@
 				E0850C856C542D9239681069 /* QuestionnaireViewModel.swift in Sources */,
 				3B3DF5A8C275AE919A4C2804 /* ScheduleEngine.swift in Sources */,
 				2D1E6C6E04F661DF3EB9CA44 /* Secrets.swift in Sources */,
+				31EA4C9C2826F0E0B590F47D /* SettingsView.swift in Sources */,
+				E49EE8D33BDA8483EF13BEB3 /* TaskExpirationScheduler.swift in Sources */,
+				E8E62B6FCFF6CE848F040851 /* TaskExpirationSchedulerEnvironment.swift in Sources */,
+				6E6971A9E56749ADDE767C42 /* TaskExpirationSettingsEnvironment.swift in Sources */,
+				D7D1BE293841DD90ABC071C4 /* TaskExpirationSettingsStore.swift in Sources */,
 				E457238A1642746B8897F8F6 /* Template.swift in Sources */,
 				70E94802D0BDF31E4EE5B135 /* TravelService.swift in Sources */,
 				0C998D130E6A932A76CB8314 /* TravelServiceEnvironment.swift in Sources */,
+				F4C37C02D96638F2A525A760 /* UITestBootstrap.swift in Sources */,
+				FB628970AA8CB159FD4294F8 /* UITestLaunchOptions.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -453,16 +568,31 @@
 			files = (
 				7B48AEBE9086E9ED90E2EF82 /* AIServiceTests.swift in Sources */,
 				AB0E9B4BA7F6CACBBA993E9F /* ActiveEventViewModelTests.swift in Sources */,
+				F6FC29B03097B19BBB867B9D /* AlarmDiagnosticsStoreTests.swift in Sources */,
 				DF15AACB1A40D2F43897FC4A /* AlarmServiceTests.swift in Sources */,
 				58E15170A9CB2EC654B90A0B /* CheckpointProgressTests.swift in Sources */,
 				4BDEE5AB481CF15AC56B1B21 /* CreateEventViewModelTests.swift in Sources */,
 				C12DBDF5601D1E093135F12F /* LiveActivityManagerTests.swift in Sources */,
 				E197A9D2EE172B8422BA7A51 /* LocationSearchViewModelTests.swift in Sources */,
+				68B251A59D2DD0420840E117 /* NativeAlarmServiceTests.swift in Sources */,
 				51A9BDDABD332AABE3E18C19 /* QuestionnaireModelsTests.swift in Sources */,
 				FB00FC65325894EFEECAE7AE /* QuestionnaireQuestionsTests.swift in Sources */,
 				E1EAA6FF46212868788BB26E /* QuestionnaireViewModelTests.swift in Sources */,
 				933F1DC2E6D59BF22BDF783A /* ScheduleEngineTests.swift in Sources */,
+				56FE479EE6EFB75FEA54F913 /* TaskExpirationSchedulerTests.swift in Sources */,
+				A3207650AC757AE65BDF3565 /* TaskExpirationSettingsStoreTests.swift in Sources */,
 				BEBB7D49313DCB8E7E5F5FC7 /* TravelServiceTests.swift in Sources */,
+				9C6CD704310AB059BCA06519 /* UITestBootstrapTests.swift in Sources */,
+				4A0D90C69651F2590C062E57 /* UITestLaunchOptionsTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8AF5EF4857851443E124954B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DF722BC814EDA3BAEE543896 /* GetReadySmokeUITests.swift in Sources */,
+				6612AA8D76BA2C20451CCE3E /* GetReadyUITestCase.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -474,9 +604,31 @@
 			target = 804A9E4260FE70E78BFE69A8 /* GetReady */;
 			targetProxy = BFEEA7FC54E41A5E5F0E4EB4 /* PBXContainerItemProxy */;
 		};
+		FB809F0A4CC465BA4C36D2BA /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 804A9E4260FE70E78BFE69A8 /* GetReady */;
+			targetProxy = 13DA64240A9E0F9C48DD2F8D /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
+		28C021B989C21B065FADD9F6 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.benkaul.GetReadyUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GetReady;
+			};
+			name = Debug;
+		};
 		2A3C3D4FBB1D90799AB2B799 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -668,14 +820,32 @@
 			};
 			name = Debug;
 		};
+		944F3293362128CDA10D0026 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.benkaul.GetReadyUITests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = GetReady;
+			};
+			name = Release;
+		};
 		9739A1498D4C3E213E0CB088 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GetReady/GetReady.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = DWV36Q3XQL;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSAlarmKitUsageDescription = "GetReady uses native alarms to alert you exactly when a scheduled task expires.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "GetReady uses your location to show nearby places and calculate accurate travel times.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -695,10 +865,11 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = GetReady/GetReady.entitlements;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = DWV36Q3XQL;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSAlarmKitUsageDescription = "GetReady uses native alarms to alert you exactly when a scheduled task expires.";
 				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "GetReady uses your location to show nearby places and calculate accurate travel times.";
 				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -731,6 +902,15 @@
 			buildConfigurations = (
 				470235BEA31A044721AF0FEC /* Debug */,
 				568D22FD4820098E29FF6744 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		BB6A7C136413E78E51279C15 /* Build configuration list for PBXNativeTarget "GetReadyUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				28C021B989C21B065FADD9F6 /* Debug */,
+				944F3293362128CDA10D0026 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Debug;
