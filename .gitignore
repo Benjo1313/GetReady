@@ -12,6 +12,7 @@ DerivedData/
 
 # Superpowers brainstorming
 .superpowers/
+docs/superpowers/
 
 # Git worktrees
 .worktrees/

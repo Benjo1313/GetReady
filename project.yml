@@ -19,6 +19,10 @@ targets:
     sources:
       - path: GetReady
       - path: Shared
+    entitlements:
+      path: GetReady/GetReady.entitlements
+      properties:
+        com.apple.developer.alarmkit: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.benkaul.GetReady
@@ -29,9 +33,11 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_NSLocationWhenInUseUsageDescription: "GetReady uses your location to show nearby places and calculate accurate travel times."
+        INFOPLIST_KEY_NSAlarmKitUsageDescription: "GetReady uses native alarms to alert you exactly when a scheduled task expires."
     dependencies:
       - sdk: SwiftData.framework
       - sdk: UserNotifications.framework
+      - sdk: AlarmKit.framework
 
   GetReadyWidget:
     type: app-extension
@@ -58,5 +64,18 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         TEST_HOST: $(BUILT_PRODUCTS_DIR)/GetReady.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/GetReady
         BUNDLE_LOADER: $(TEST_HOST)
+    dependencies:
+      - target: GetReady
+
+  GetReadyUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: GetReadyUITests
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.benkaul.GetReadyUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: GetReady
     dependencies:
       - target: GetReady

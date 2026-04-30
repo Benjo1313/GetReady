@@ -7,7 +7,9 @@ Reverse-scheduling time management app. User picks a template, answers an AI-pow
 - **Swift 6 / SwiftUI** — iOS 17+, strict concurrency
 - **SwiftData** — persistence (Event, Checkpoint, Template)
 - **Swift Testing** — `@Suite`, `@Test`, `#expect` (not XCTest)
+- **XCTest UI Testing** — smoke UI automation in `GetReadyUITests`
 - **UNUserNotificationCenter** — local alarms
+- **AlarmKit** — native alarms for task expiration when supported/authorized
 - **DeepSeek API** — `deepseek-chat` model, `response_format: json_object`
 - **xcodegen** — auto-discovers `.swift` files; run `xcodegen generate` after adding/removing files
 - **MapKit** — `MKDirections` for travel ETA, `MKLocalSearchCompleter` + `MKLocalSearch` for destination autocomplete
@@ -20,11 +22,17 @@ Reverse-scheduling time management app. User picks a template, answers an AI-pow
 GetReady/
 ├── App/
 │   ├── GetReadyApp.swift              — Entry point, SwiftData container, environment injection
-│   ├── ContentView.swift              — Root view (embeds HomeView)
+│   ├── AppRootView.swift              — Startup gate for UI-test bootstrap before rendering ContentView
+│   ├── ContentView.swift              — Onboarding gate, then HomeView
 │   ├── AlarmServiceEnvironment.swift  — @Entry key for AlarmService
 │   ├── AIServiceEnvironment.swift     — @Entry key for AIService
+│   ├── AlarmDiagnosticsEnvironment.swift — @Entry key for AlarmDiagnosticsStore
+│   ├── LiveActivityManagerEnvironment.swift — @Entry key for LiveActivityManager
+│   ├── TaskExpirationSchedulerEnvironment.swift — @Entry key for TaskExpirationScheduler
+│   ├── TaskExpirationSettingsEnvironment.swift — @Entry key for TaskExpirationSettingsStore
 │   ├── TravelServiceEnvironment.swift — @Entry key for TravelService
-│   └── LiveActivityManagerEnvironment.swift — @Entry key for LiveActivityManager
+│   ├── UITestLaunchOptions.swift      — Typed parser for UI-test launch arguments
+│   └── UITestBootstrap.swift          — Reset/seed bootstrap for deterministic UI tests
 ├── Config/
 │   ├── Secrets.swift                  — GITIGNORED — real DeepSeek API key
 │   └── Secrets.swift.example          — Committed placeholder
@@ -38,29 +46,38 @@ GetReady/
 │   ├── BuiltInTemplates.swift         — Static Entry structs: Going Out, Going to Work, Casual Day Out, Catching a Flight
 │   └── QuestionnaireQuestions.swift   — Hardcoded questions per template, dispatched by template.name
 ├── ViewModels/
+│   ├── ActiveEventViewModel.swift     — Sorted checkpoints, toggle completion, live activity updates
+│   ├── CheckpointProgress.swift       — Checkpoint timing/progress helpers incl. effective start logic
 │   ├── CreateEventViewModel.swift     — Step enum, event fields, destination, applyTravelETA(tasks:answers:travelService:), transportMode(from:)
 │   ├── LocationSearchViewModel.swift  — Autocomplete + resolve VM; injects LocalSearchClient + LocationCompleterClient
 │   ├── LocationCompleterClient.swift  — LocationSuggestion value type + LocationCompleterClient protocol
 │   ├── QuestionnaireViewModel.swift   — Question state, selectedAnswers, allAnswered, answers, buildTasks(aiService:template:)
-│   └── ActiveEventViewModel.swift     — Sorted checkpoints, toggle completion
+│   └── TaskExpirationSettingsStore.swift — Persistent task-expiration alert settings
 ├── Views/
-│   ├── HomeView.swift                 — Event list + empty state + sheet trigger
-│   ├── CreateEventView.swift          — Multi-step sheet with 4 private sub-views
-│   ├── QuestionnaireStep.swift        — Question cards + OptionChip tap-to-select
 │   ├── ActiveEventView.swift          — Next-up + full checkpoint list
-│   └── OnboardingView.swift           — First-launch 4-page onboarding: welcome, notifications, location, get started
+│   ├── CreateEventView.swift          — Multi-step sheet with 4 private sub-views
+│   ├── HomeView.swift                 — Event list + empty state + create/settings sheets
+│   ├── OnboardingView.swift           — First-launch 4-page onboarding: welcome, notifications, location, get started
+│   ├── QuestionnaireStep.swift        — Question cards + OptionChip tap-to-select
+│   └── SettingsView.swift             — Task expiration alert settings, native alarm permission, diagnostics
 └── Services/
     ├── AIService.swift                — DeepSeek actor, injectable HTTPClient protocol
-    ├── ScheduleEngine.swift           — Pure backward-scheduling: schedule(tasks:deadline:) → [ScheduledCheckpoint]
+    ├── AlarmDiagnosticsStore.swift    — Persisted AlarmKit diagnostic log
     ├── AlarmService.swift             — UNUserNotificationCenter wrapper
-    ├── TravelService.swift            — MapKit ETA actor, injectable TravelClient protocol
+    ├── LiveActivityManager.swift      — ActivityKit actor, injectable LiveActivityClient protocol
     ├── MapKitCompleterClient.swift    — MKLocalSearchCompleter wrapper (real LocationCompleterClient impl)
-    └── LiveActivityManager.swift      — ActivityKit actor, injectable LiveActivityClient protocol
+    ├── NativeAlarmService.swift       — AlarmKit-backed native alarm service + diagnostics
+    ├── ScheduleEngine.swift           — Pure backward-scheduling: schedule(tasks:deadline:) → [ScheduledCheckpoint]
+    ├── TaskExpirationScheduler.swift  — Warning/expiration planning, native alarm scheduling, fallback notifications
+    └── TravelService.swift            — MapKit ETA actor, injectable TravelClient protocol
 Shared/
 └── GetReadyAttributes.swift           — ActivityAttributes (compiled into app + widget targets)
 GetReadyWidget/
 ├── GetReadyWidgetBundle.swift         — Widget extension entry point (@main WidgetBundle)
 └── GetReadyLiveActivity.swift         — Dynamic Island + Lock Screen Live Activity views
+GetReadyUITests/
+├── GetReadyUITestCase.swift           — Shared app launcher for seeded smoke tests
+└── GetReadySmokeUITests.swift         — Seeded home/settings smoke coverage
 ```
 
 ## Build & Test
@@ -69,19 +86,33 @@ GetReadyWidget/
 # After adding/removing .swift files
 cd /Users/benkaul/Projects/GetReady && xcodegen generate
 
-# Run tests (simulator must be available)
+# Run the full suite (replace simulator id with an available local device)
 xcodebuild test \
   -project GetReady.xcodeproj \
   -scheme GetReady \
-  -destination 'id=D377B274-EE2E-47ED-B466-D2A96E0BBF64' \
-  2>&1 | grep -E "(✔|✗|passed|failed)"
+  -destination 'platform=iOS Simulator,id=<simulator-uuid>'
+
+# Run only the smoke UI tests
+xcodebuild test \
+  -project GetReady.xcodeproj \
+  -scheme GetReady \
+  -destination 'platform=iOS Simulator,id=<simulator-uuid>' \
+  -only-testing:GetReadyUITests/GetReadySmokeUITests
 ```
 
-109 tests currently passing across 11 suites.
+Current verified state:
+- `186` Swift tests across `18` suites passing
+- `2` smoke UI tests passing
 
 ## Key Conventions
 
+**App startup** — `GetReadyApp` renders `AppRootView`, not `ContentView` directly. `AppRootView` is where deterministic UI-test bootstrap happens before the normal onboarding/home flow.
+
 **Environment injection** — Services are injected via `@Entry` custom `EnvironmentValues` keys, not singletons. Access with `@Environment(\.aiService)` etc.
+
+**Task expiration alerts** — exact task expiration is a separate system from the legacy checkpoint-start notifications. `TaskExpirationScheduler` computes warning + expiration alerts from checkpoint end times. Warnings are always notifications. Exact expirations prefer AlarmKit when `useNativeAlarmsWhenSupported && playSound && native alarms are available`, with notification fallback on failure.
+
+**Native alarm diagnostics** — AlarmKit authorization/scheduling/cancel/fallback events are persisted in `AlarmDiagnosticsStore` and surfaced in `SettingsView`. On-device debugging should start there.
 
 **ViewModel pattern** — `@Observable @MainActor final class`. No `@Published`. All VMs live as `@State` in views.
 
@@ -96,6 +127,13 @@ xcodebuild test \
 **`QuestionKind` enum** — `QuestionnaireQuestion` carries a `kind: QuestionKind` field (`.grooming`, `.transport`, `.meal`, `.packing`, `.checkIn`, `.general`). `transportMode(from:)` matches on `.transport` kind instead of question text. `QuestionAnswer` propagates the kind as `questionKind`.
 
 **xcodegen** — never manually edit `GetReady.xcodeproj`. Add files, then regenerate.
+
+**Unit vs UI tests** — `GetReadyTests` uses Swift Testing. `GetReadyUITests` uses XCTest and should be kept to stable smoke coverage.
+
+**UI smoke harness** — UI smoke tests seed state via launch arguments handled by `UITestLaunchOptions` + `UITestBootstrap`:
+- `UITests.BypassOnboarding=1`
+- `UITests.ResetData=1`
+- `UITests.SeedShortEvent=1`
 
 **No `notificationID` on Checkpoint** — alarms are keyed by `"\(eventId)-\(index)"` where index is the checkpoint's position in the scheduled array.
 
@@ -178,6 +216,8 @@ enum Secrets {
 | Phase 3: TravelService (MapKit ETA for Travel task) | ✅ Complete |
 | Phase 4: Polish (animations, haptics, onboarding, tech debt) | ✅ Complete |
 | Phase 5: Live Activity + Dynamic Island | ✅ Complete |
+| Phase 6: Task expiration alerts + native alarm diagnostics | ✅ Complete in workspace |
+| Phase 7: Initial UI smoke automation harness | ✅ Complete in workspace |
 
 ## Phase 3 Design Decisions (resolved)
 

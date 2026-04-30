@@ -6,6 +6,7 @@ struct ActiveEventView: View {
     @State private var vm: ActiveEventViewModel
     @Environment(\.liveActivityManager) private var liveActivityManager
     @Environment(\.alarmService) private var alarmService
+    @Environment(\.taskExpirationScheduler) private var taskExpirationScheduler
 
     @State private var liveActivityStarted = false
     @State private var liveActivityError: String?
@@ -29,7 +30,7 @@ struct ActiveEventView: View {
             if vm.isComplete {
                 completeSection
             } else {
-                nextUpSection
+                inProgressSection
             }
             checkpointsSection
         }
@@ -37,7 +38,17 @@ struct ActiveEventView: View {
         .animation(.easeInOut(duration: 0.3), value: liveActivityStarted)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
-        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { now = $0 }
+        .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { tick in
+            now = tick
+            Task {
+                await vm.autoAdvanceExpiredTasks(
+                    alarmService: alarmService,
+                    expirationScheduler: taskExpirationScheduler,
+                    manager: liveActivityManager,
+                    at: tick
+                )
+            }
+        }
         .task {
             if event.hasStarted && !vm.isComplete {
                 liveActivityStarted = true
@@ -80,35 +91,78 @@ struct ActiveEventView: View {
         }
     }
 
-    // MARK: - Next Up
+    // MARK: - In Progress
 
-    private var nextUpSection: some View {
-        Section("Next up") {
+    private var inProgressSection: some View {
+        Section {
             if let next = vm.nextCheckpoint {
                 let effectiveStart = vm.effectiveStartTime(for: next)
                 let hasStarted = effectiveStart <= now
-                VStack(alignment: .leading, spacing: 6) {
+
+                VStack(alignment: .leading, spacing: 12) {
                     Text(next.name)
                         .font(.title3.weight(.semibold))
-                    HStack {
-                        Label(effectiveStart.formatted(date: .omitted, time: .shortened), systemImage: "clock")
-                        Spacer()
-                        if !hasStarted {
+
+                    if hasStarted {
+                        let fraction = CheckpointProgress.fraction(for: next, effectiveStart: effectiveStart, at: now)
+                        let remaining = CheckpointProgress.remaining(for: next, at: now)
+                        let dueTime = CheckpointProgress.dueTime(for: next)
+
+                        HStack(spacing: 8) {
+                            Text("Started \(effectiveStart.formatted(date: .omitted, time: .shortened))")
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Label("Running", systemImage: "circle.fill")
+                                .foregroundStyle(.green)
+                        }
+                        .font(.subheadline)
+
+                        GeometryReader { geometry in
+                            ZStack(alignment: .leading) {
+                                Capsule()
+                                    .fill(Color(.systemGray5))
+                                Capsule()
+                                    .fill(Color.green)
+                                    .frame(width: geometry.size.width * fraction)
+                            }
+                        }
+                        .frame(height: 6)
+
+                        HStack {
+                            Text(remaining)
+                                .foregroundStyle(.secondary)
+                            Spacer()
+                            Text(dueTime)
+                                .foregroundStyle(.orange)
+                        }
+                        .font(.subheadline)
+
+                        Button("Done — move to next") {
+                            Task {
+                                await vm.completeCurrentTask(alarmService: alarmService, manager: liveActivityManager)
+                            }
+                            UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        }
+                        .foregroundStyle(.blue)
+                    } else {
+                        HStack {
+                            Label(effectiveStart.formatted(date: .omitted, time: .shortened), systemImage: "clock")
+                            Spacer()
                             Text(effectiveStart, style: .relative)
                                 .foregroundStyle(.secondary)
                         }
+                        .font(.subheadline)
                     }
-                    .font(.subheadline)
                 }
                 .padding(.vertical, 4)
+            }
+        } header: {
+            if let next = vm.nextCheckpoint {
+                let effectiveStart = vm.effectiveStartTime(for: next)
+                let hasStarted = effectiveStart <= now
 
-                Button("Done — move to next") {
-                    Task {
-                        await vm.completeCurrentTask(alarmService: alarmService, manager: liveActivityManager)
-                    }
-                    UIImpactFeedbackGenerator(style: .medium).impactOccurred()
-                }
-                .foregroundStyle(.blue)
+                Text(hasStarted ? "In Progress" : "Next up")
+                    .foregroundStyle(hasStarted ? .green : .secondary)
             }
         }
     }
@@ -134,8 +188,7 @@ struct ActiveEventView: View {
                 CheckpointRow(
                     checkpoint: checkpoint,
                     isActive: activeID == checkpoint.id,
-                    progress: CheckpointProgress.fraction(for: checkpoint, effectiveStart: effectiveStart, at: now),
-                    timeLabel: CheckpointProgress.timeLabel(for: checkpoint, effectiveStart: effectiveStart, at: now)
+                    effectiveStart: effectiveStart
                 ) {
                     Task {
                         await vm.toggleAndUpdate(checkpoint, manager: liveActivityManager)
@@ -187,36 +240,34 @@ struct ActiveEventView: View {
 private struct CheckpointRow: View {
     let checkpoint: Checkpoint
     let isActive: Bool
-    let progress: Double
-    let timeLabel: String
+    let effectiveStart: Date
     let onToggle: () -> Void
 
     var body: some View {
         Button(action: onToggle) {
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(spacing: 12) {
-                    icon
-                        .font(.title3)
-                        .symbolEffect(.bounce, value: checkpoint.isCompleted)
-                        .animation(.spring(response: 0.35, dampingFraction: 0.6), value: checkpoint.isCompleted)
+            HStack(spacing: 12) {
+                icon
+                    .font(.title3)
+                    .symbolEffect(.bounce, value: checkpoint.isCompleted)
+                    .animation(.spring(response: 0.35, dampingFraction: 0.6), value: checkpoint.isCompleted)
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(checkpoint.name)
-                            .strikethrough(checkpoint.isCompleted)
-                            .foregroundStyle(checkpoint.isCompleted ? .secondary : .primary)
-                        Text("\(checkpoint.startTime.formatted(date: .omitted, time: .shortened)) · \(checkpoint.durationMinutes) min")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
-                    }
-
-                    Spacer()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(checkpoint.name)
+                        .strikethrough(checkpoint.isCompleted)
+                        .foregroundStyle(checkpoint.isCompleted ? .secondary : .primary)
+                    Text(CheckpointProgress.timeRange(for: checkpoint, effectiveStart: effectiveStart))
+                        .font(.caption)
+                        .foregroundStyle(isActive ? .green : .secondary)
                 }
-                .padding(.vertical, 2)
 
-                if isActive {
-                    progressBar
-                }
+                Spacer()
             }
+            .padding(.vertical, 6)
+            .padding(.horizontal, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                    .fill(isActive ? Color.green.opacity(0.10) : Color.clear)
+            )
         }
         .buttonStyle(.plain)
     }
@@ -234,19 +285,5 @@ private struct CheckpointRow: View {
                     .foregroundStyle(.secondary)
             }
         }
-    }
-
-    private var progressBar: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            ProgressView(value: progress)
-                .tint(.green)
-                .animation(.linear(duration: 1), value: progress)
-            Text(timeLabel)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-                .accessibilityLabel(timeLabel)
-        }
-        .padding(.leading, 35) // align with text, past the icon
-        .transition(.opacity.combined(with: .move(edge: .top)))
     }
 }

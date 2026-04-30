@@ -56,7 +56,7 @@ struct AlarmServiceTests {
 
         try await service.scheduleAlarms(for: checkpoints, eventId: eventId)
 
-        #expect(mock.scheduled[0].identifier.hasPrefix(eventId.uuidString))
+        #expect(mock.scheduled[0].identifier == "\(eventId.uuidString)-0-start")
     }
 
     @Test("notification trigger time matches checkpoint start time")
@@ -111,9 +111,9 @@ struct AlarmServiceTests {
         await service.cancelAllAlarms(forEventId: eventId, checkpointCount: 3)
 
         #expect(mock.cancelled.count == 3)
-        #expect(mock.cancelled[0] == "\(eventId.uuidString)-0")
-        #expect(mock.cancelled[1] == "\(eventId.uuidString)-1")
-        #expect(mock.cancelled[2] == "\(eventId.uuidString)-2")
+        #expect(mock.cancelled[0] == "\(eventId.uuidString)-0-start")
+        #expect(mock.cancelled[1] == "\(eventId.uuidString)-1-start")
+        #expect(mock.cancelled[2] == "\(eventId.uuidString)-2-start")
     }
 
     @Test("cancelAlarm cancels only the checkpoint at the given index")
@@ -124,6 +124,26 @@ struct AlarmServiceTests {
 
         await service.cancelAlarm(forEventId: eventId, checkpointIndex: 2)
 
-        #expect(mock.cancelled == ["\(eventId.uuidString)-2"])
+        #expect(mock.cancelled == ["\(eventId.uuidString)-2-start"])
+    }
+
+    @Test("scheduleNotification uses time sensitive interruption for high priority")
+    func scheduleNotificationUsesPriorityAndSound() async throws {
+        let mock = MockNotificationScheduler()
+        let service = AlarmService(scheduler: mock)
+        let date = Date().addingTimeInterval(600)
+
+        try await service.scheduleNotification(
+            identifier: "event-warning",
+            title: "GetReady",
+            body: "Task ending soon",
+            at: date,
+            priority: .high,
+            soundEnabled: false
+        )
+
+        let content = mock.scheduled[0].content
+        #expect(content.interruptionLevel == .timeSensitive)
+        #expect(content.sound == nil)
     }
 }

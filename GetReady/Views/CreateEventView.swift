@@ -9,6 +9,8 @@ struct CreateEventView: View {
     @Environment(\.alarmService) private var alarmService
     @Environment(\.aiService) private var aiService
     @Environment(\.travelService) private var travelService
+    @Environment(\.taskExpirationScheduler) private var taskExpirationScheduler
+    @Environment(\.taskExpirationSettingsStore) private var taskExpirationSettingsStore
     @Environment(\.dismiss) private var dismiss
 
     @State private var vm = CreateEventViewModel()
@@ -118,7 +120,12 @@ struct CreateEventView: View {
         isCreating = true
         defer { isCreating = false }
         do {
-            try await vm.createEvent(in: modelContext, alarmService: alarmService)
+            try await vm.createEvent(
+                in: modelContext,
+                alarmService: alarmService,
+                expirationScheduler: taskExpirationScheduler,
+                expirationSettings: taskExpirationSettingsStore.snapshot
+            )
             UINotificationFeedbackGenerator().notificationOccurred(.success)
             dismiss()
         } catch {
