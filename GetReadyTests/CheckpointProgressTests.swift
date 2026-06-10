@@ -8,8 +8,103 @@ struct CheckpointProgressTests {
 
     // MARK: - Helpers
 
-    private func makeCheckpoint(startTime: Date, durationMinutes: Int) -> Checkpoint {
-        Checkpoint(name: "Test", startTime: startTime, durationMinutes: durationMinutes)
+    private func makeCheckpoint(
+        name: String = "Test",
+        startTime: Date,
+        durationMinutes: Int
+    ) -> Checkpoint {
+        Checkpoint(name: name, startTime: startTime, durationMinutes: durationMinutes)
+    }
+
+    // MARK: - recoverySuggestion(for:at:deadline:)
+
+    @Test("recoverySuggestion is on track when remaining tasks still finish by the deadline")
+    func recoverySuggestionOnTrack() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let now = start.addingTimeInterval(5 * 60)
+        let deadline = start.addingTimeInterval(25 * 60)
+        let checkpoints = [
+            makeCheckpoint(startTime: start, durationMinutes: 10),
+            makeCheckpoint(name: "Travel", startTime: start.addingTimeInterval(10 * 60), durationMinutes: 10)
+        ]
+
+        let suggestion = CheckpointProgress.recoverySuggestion(for: checkpoints, at: now, deadline: deadline)
+
+        #expect(suggestion.status == .onTrack)
+        #expect(suggestion.minutesBehind == 0)
+        #expect(suggestion.skippedTasks == [])
+        #expect(suggestion.keepTasks == ["Test", "Travel"])
+        #expect(suggestion.message == "You're on track.")
+    }
+
+    @Test("recoverySuggestion suggests skipping a short optional task when it recovers the timeline")
+    func recoverySuggestionSuggestsShortcut() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let now = start.addingTimeInterval(16 * 60)
+        let deadline = start.addingTimeInterval(40 * 60)
+        let checkpoints = [
+            makeCheckpoint(name: "Do hair", startTime: start, durationMinutes: 20),
+            makeCheckpoint(name: "Travel", startTime: start.addingTimeInterval(20 * 60), durationMinutes: 20)
+        ]
+
+        let suggestion = CheckpointProgress.recoverySuggestion(for: checkpoints, at: now, deadline: deadline)
+
+        #expect(suggestion.status == .slightlyBehind)
+        #expect(suggestion.minutesBehind == 16)
+        #expect(suggestion.skippedTasks == ["Do hair"])
+        #expect(suggestion.keepTasks == ["Travel"])
+        #expect(suggestion.estimatedArrival == deadline.addingTimeInterval(-4 * 60))
+        #expect(suggestion.message.contains("Skip \"Do hair\"") == true)
+    }
+
+    @Test("recoverySuggestion reports behind when no shortcut can recover the timeline")
+    func recoverySuggestionBehindWithoutShortcut() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let now = start.addingTimeInterval(21 * 60)
+        let deadline = start.addingTimeInterval(40 * 60)
+        let checkpoints = [
+            makeCheckpoint(name: "Do hair", startTime: start, durationMinutes: 10),
+            makeCheckpoint(name: "Travel", startTime: start.addingTimeInterval(10 * 60), durationMinutes: 30)
+        ]
+
+        let suggestion = CheckpointProgress.recoverySuggestion(for: checkpoints, at: now, deadline: deadline)
+
+        #expect(suggestion.status == .behind)
+        #expect(suggestion.minutesBehind == 21)
+        #expect(suggestion.skippedTasks == [])
+        #expect(suggestion.keepTasks == ["Do hair", "Travel"])
+        #expect(suggestion.message == "You're 21 minutes behind. Keep \"Do hair\" and \"Travel\".")
+    }
+
+    @Test("recoverySuggestion reports tooLate for large overruns")
+    func recoverySuggestionTooLate() {
+        let start = Date(timeIntervalSince1970: 3_600)
+        let now = start.addingTimeInterval(31 * 60)
+        let deadline = start.addingTimeInterval(40 * 60)
+        let checkpoints = [
+            makeCheckpoint(name: "Do hair", startTime: start, durationMinutes: 20),
+            makeCheckpoint(name: "Travel", startTime: start.addingTimeInterval(20 * 60), durationMinutes: 40)
+        ]
+
+        let suggestion = CheckpointProgress.recoverySuggestion(for: checkpoints, at: now, deadline: deadline)
+
+        #expect(suggestion.status == .tooLate)
+        #expect(suggestion.minutesBehind == 51)
+        #expect(suggestion.skippedTasks == [])
+        #expect(suggestion.message == "You're 51 minutes behind. Consider changing the plan. Keep \"Do hair\" and \"Travel\".")
+    }
+
+    @Test("recoverySuggestion is on track when there are no checkpoints left")
+    func recoverySuggestionNoCheckpoints() {
+        let now = Date()
+        let deadline = now.addingTimeInterval(60)
+
+        let suggestion = CheckpointProgress.recoverySuggestion(for: [], at: now, deadline: deadline)
+
+        #expect(suggestion.status == .onTrack)
+        #expect(suggestion.minutesBehind == 0)
+        #expect(suggestion.estimatedArrival == deadline)
+        #expect(suggestion.message == "All done — enjoy your event!")
     }
 
     // MARK: - fraction(for:at:)

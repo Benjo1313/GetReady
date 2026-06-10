@@ -7,10 +7,13 @@ struct ActiveEventView: View {
     @Environment(\.liveActivityManager) private var liveActivityManager
     @Environment(\.alarmService) private var alarmService
     @Environment(\.taskExpirationScheduler) private var taskExpirationScheduler
+    @Environment(\.participantStatusSyncService) private var participantStatusSyncService
+    @Environment(\.modelContext) private var modelContext
 
     @State private var liveActivityStarted = false
     @State private var liveActivityError: String?
     @State private var now: Date = Date()
+    @State private var lastParticipantSyncMinute: Int?
 
     init(event: Event) {
         self.event = event
@@ -30,6 +33,11 @@ struct ActiveEventView: View {
             if vm.isComplete {
                 completeSection
             } else {
+                recoverySection(CheckpointProgress.recoverySuggestion(
+                    for: vm.sortedCheckpoints,
+                    at: now,
+                    deadline: event.arrivalTime
+                ))
                 inProgressSection
             }
             checkpointsSection
@@ -47,6 +55,7 @@ struct ActiveEventView: View {
                     manager: liveActivityManager,
                     at: tick
                 )
+                await syncSharedParticipantStateIfNeeded(at: tick)
             }
         }
         .task {
@@ -56,6 +65,7 @@ struct ActiveEventView: View {
             } else {
                 await autoStartLiveActivityIfNeeded()
             }
+            await syncSharedParticipantStateIfNeeded(at: Date(), force: true)
         }
         .alert("Live Activity", isPresented: Binding(
             get: { liveActivityError != nil },
@@ -140,6 +150,7 @@ struct ActiveEventView: View {
                         Button("Done — move to next") {
                             Task {
                                 await vm.completeCurrentTask(alarmService: alarmService, manager: liveActivityManager)
+                                await syncSharedParticipantStateIfNeeded(at: Date(), force: true)
                             }
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         }
@@ -178,6 +189,46 @@ struct ActiveEventView: View {
         .transition(.opacity.combined(with: .scale))
     }
 
+    private func recoverySection(_ suggestion: CheckpointProgress.RecoverySuggestion) -> some View {
+        Section("Recovery") {
+            VStack(alignment: .leading, spacing: 10) {
+                Label(suggestion.statusLabel, systemImage: suggestion.statusImage)
+                    .foregroundStyle(suggestion.statusColor)
+                    .font(.subheadline.weight(.semibold))
+
+                Text(suggestion.message)
+                    .font(.subheadline)
+
+                HStack {
+                    Label("Estimated arrival", systemImage: "clock")
+                    Spacer()
+                    Text(suggestion.estimatedArrival.formatted(date: .omitted, time: .shortened))
+                        .foregroundStyle(.secondary)
+                }
+                .font(.subheadline)
+
+                if !suggestion.skippedTasks.isEmpty {
+                    ForEach(suggestion.skippedTasks, id: \.self) { task in
+                        Label("Skip", systemImage: "xmark.circle")
+                            .foregroundStyle(.orange)
+                        Text(task)
+                            .foregroundStyle(.primary)
+                    }
+                }
+
+                if !suggestion.keepTasks.isEmpty {
+                    ForEach(suggestion.keepTasks, id: \.self) { task in
+                        Label("Keep", systemImage: "checkmark.circle")
+                            .foregroundStyle(.green)
+                        Text(task)
+                            .foregroundStyle(.primary)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     // MARK: - Checkpoint List
 
     private var checkpointsSection: some View {
@@ -192,14 +243,14 @@ struct ActiveEventView: View {
                 ) {
                     Task {
                         await vm.toggleAndUpdate(checkpoint, manager: liveActivityManager)
+                        await syncSharedParticipantStateIfNeeded(at: Date(), force: true)
                     }
                     UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
             }
         }
     }
-
-    // MARK: - Live Activity Helpers
+// MARK: - Live Activity Helpers
 
     private func autoStartLiveActivityIfNeeded() async {
         if firstCheckpointHasArrived && !vm.isComplete {
@@ -212,6 +263,7 @@ struct ActiveEventView: View {
             try await vm.startLiveActivity(manager: liveActivityManager)
             event.hasStarted = true
             liveActivityStarted = true
+            await syncSharedParticipantStateIfNeeded(at: Date(), force: true)
             await scheduleArrivalTimeEnd()
         } catch {
             liveActivityError = error.localizedDescription
@@ -232,6 +284,64 @@ struct ActiveEventView: View {
         }
         await liveActivityManager.end()
         liveActivityStarted = false
+    }
+
+    private func syncSharedParticipantStateIfNeeded(at date: Date, force: Bool = false) async {
+        guard let sharedEventID = event.sharedEventID else { return }
+
+        let currentMinute = Int(date.timeIntervalSince1970 / 60)
+        guard force || currentMinute != lastParticipantSyncMinute else { return }
+        lastParticipantSyncMinute = currentMinute
+
+        do {
+            try await participantStatusSyncService.syncParticipantState(
+                for: sharedEventID,
+                in: modelContext
+            )
+        } catch {
+            // Solo event flow remains primary; participant sync is best-effort.
+        }
+    }
+}
+
+private extension CheckpointProgress.RecoverySuggestion {
+    var statusLabel: String {
+        switch status {
+        case .onTrack:
+            return "You're on track"
+        case .slightlyBehind:
+            return "Small recovery needed"
+        case .behind:
+            return "Running behind"
+        case .tooLate:
+            return "Timeline needs a reset"
+        }
+    }
+
+    var statusImage: String {
+        switch status {
+        case .onTrack:
+            return "checkmark.circle.fill"
+        case .slightlyBehind:
+            return "arrow.uturn.backward.circle.fill"
+        case .behind:
+            return "exclamationmark.triangle.fill"
+        case .tooLate:
+            return "stopwatch"
+        }
+    }
+
+    var statusColor: Color {
+        switch status {
+        case .onTrack:
+            return .green
+        case .slightlyBehind:
+            return .orange
+        case .behind:
+            return .orange
+        case .tooLate:
+            return .red
+        }
     }
 }
 
