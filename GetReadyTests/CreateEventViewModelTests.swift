@@ -20,7 +20,7 @@ struct CreateEventViewModelTests {
 
     private func makeContainer() throws -> ModelContainer {
         let config = ModelConfiguration(isStoredInMemoryOnly: true)
-        return try ModelContainer(for: Event.self, Checkpoint.self, configurations: config)
+        return try ModelContainer(for: Event.self, Checkpoint.self, Template.self, configurations: config)
     }
 
     @Test("createEvent inserts event with correct name and arrival time")
@@ -276,6 +276,89 @@ struct CreateEventViewModelTests {
 
         let events = try context.fetch(FetchDescriptor<Event>())
         #expect(events[0].location == nil)
+    }
+
+    @Test("createEvent stores buffer and schedules checkpoints before buffered deadline")
+    func createEventAppliesArrivalBuffer() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let arrivalTime = Date(timeIntervalSince1970: 1_900_000_000)
+
+        let vm = CreateEventViewModel()
+        vm.eventName = "Dinner"
+        vm.arrivalTime = arrivalTime
+        vm.bufferMinutes = 10
+        vm.tasks = [
+            TaskDefinition(name: "Get ready", defaultDurationMinutes: 20),
+            TaskDefinition(name: "Travel", defaultDurationMinutes: 15),
+        ]
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        let checkpoints = try context.fetch(
+            FetchDescriptor<Checkpoint>(sortBy: [SortDescriptor(\Checkpoint.startTime)])
+        )
+        #expect(events.count == 1)
+        #expect(events[0].arrivalTime == arrivalTime)
+        #expect(events[0].bufferMinutes == 10)
+        #expect(checkpoints.map(\.name) == ["Get ready", "Travel"])
+        #expect(checkpoints[0].startTime == arrivalTime.addingTimeInterval(-45 * 60))
+        #expect(checkpoints[1].startTime == arrivalTime.addingTimeInterval(-25 * 60))
+    }
+
+    @Test("selectCustomTemplate pre-fills event from saved template")
+    func selectCustomTemplatePrefillsEvent() {
+        let template = Template(
+            name: "Work Morning",
+            taskDefinitions: [
+                TaskDefinition(name: "Shower", defaultDurationMinutes: 15),
+                TaskDefinition(name: "Pack bag", defaultDurationMinutes: 5),
+            ],
+            bufferMinutes: 12,
+            defaultLocation: "Office",
+            defaultLatitude: 41.0,
+            defaultLongitude: -87.0
+        )
+        let vm = CreateEventViewModel()
+
+        vm.selectCustomTemplate(template)
+
+        #expect(vm.eventName == "Work Morning")
+        #expect(vm.selectedTemplate == nil)
+        #expect(vm.tasks.map(\.name) == ["Shower", "Pack bag"])
+        #expect(vm.bufferMinutes == 12)
+        #expect(vm.destination == "Office")
+        #expect(vm.destinationLatitude == 41.0)
+        #expect(vm.destinationLongitude == -87.0)
+        #expect(vm.currentStep == .details)
+    }
+
+    @Test("saveCurrentTasksAsTemplate persists a reusable personal template")
+    func saveCurrentTasksAsTemplate() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let vm = CreateEventViewModel()
+        vm.tasks = [
+            TaskDefinition(name: "Shower", defaultDurationMinutes: 15),
+            TaskDefinition(name: "Travel", defaultDurationMinutes: 20),
+        ]
+        vm.bufferMinutes = 8
+        vm.destination = "North Star Cafe"
+        vm.destinationLatitude = 42.0
+        vm.destinationLongitude = -88.0
+
+        try vm.saveCurrentTasksAsTemplate(named: " Date Night ", in: context)
+
+        let templates = try context.fetch(FetchDescriptor<Template>())
+        #expect(templates.count == 1)
+        #expect(templates[0].name == "Date Night")
+        #expect(templates[0].taskDefinitions.map(\.name) == ["Shower", "Travel"])
+        #expect(templates[0].bufferMinutes == 8)
+        #expect(templates[0].defaultLocation == "North Star Cafe")
+        #expect(templates[0].defaultLatitude == 42.0)
+        #expect(templates[0].defaultLongitude == -88.0)
     }
 
     // MARK: - applyTravelETA

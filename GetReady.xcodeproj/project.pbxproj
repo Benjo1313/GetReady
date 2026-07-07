@@ -46,6 +46,7 @@
 		62C9C1BEA974D0831AE75E46 /* QuestionnaireRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76BBC80351ECBA8B9850A942 /* QuestionnaireRules.swift */; };
 		648FFF9197C34E550780B4BC /* ActiveEventViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 789BC52FDDD3E29512DFB020 /* ActiveEventViewModel.swift */; };
 		6612AA8D76BA2C20451CCE3E /* GetReadyUITestCase.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62C62442914FD26F1DA0BDB6 /* GetReadyUITestCase.swift */; };
+		6707D23727682485A6894C56 /* PersonalTemplateViewModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 489A7A96E259ECD7534DE60E /* PersonalTemplateViewModels.swift */; };
 		68B251A59D2DD0420840E117 /* NativeAlarmServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4D5C3C82006EA40447E2BC9 /* NativeAlarmServiceTests.swift */; };
 		6E6971A9E56749ADDE767C42 /* TaskExpirationSettingsEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BA0401B6F5DCFDACB732521 /* TaskExpirationSettingsEnvironment.swift */; };
 		70E94802D0BDF31E4EE5B135 /* TravelService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 159ACC62E6E7058088C83B1C /* TravelService.swift */; };
@@ -85,6 +86,7 @@
 		C5CEFB3163CC76BB5E3C62C1 /* ParticipantStatusSyncService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F5DEDA792CB59B4AABD5F2 /* ParticipantStatusSyncService.swift */; };
 		C6A32B9F35B9F04EE2F6BC19 /* CreateEventViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5C8A7C4657DCB9D6422E0DB4 /* CreateEventViewModel.swift */; };
 		CABCF8665BBC36EF267A36C9 /* SwiftData.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = EB3898709F78366BB94B2E4C /* SwiftData.framework */; };
+		D17C6AAE82E4915D5EDBE9F1 /* PersonalTemplateViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB275C62A8A77547403D1DF /* PersonalTemplateViewModelTests.swift */; };
 		D327C758FED43107691B9D2D /* SharedEventSyncServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6670A6B55410D71B240545F /* SharedEventSyncServiceTests.swift */; };
 		D7B528575BE896674DA6C725 /* SharedEvent.swift in Sources */ = {isa = PBXBuildFile; fileRef = C19AF95915F122FBA09D2E40 /* SharedEvent.swift */; };
 		D7D1BE293841DD90ABC071C4 /* TaskExpirationSettingsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9610519A7F20BA4A9871F5AA /* TaskExpirationSettingsStore.swift */; };
@@ -115,6 +117,7 @@
 		FA660532BC6247FB7C0B867E /* QuestionnaireModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9C8B42290C1CD51DA6C5B57 /* QuestionnaireModels.swift */; };
 		FB00FC65325894EFEECAE7AE /* QuestionnaireQuestionsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23D7DDF55A40DF238027AA99 /* QuestionnaireQuestionsTests.swift */; };
 		FB628970AA8CB159FD4294F8 /* UITestLaunchOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = AE98D498B8015B0F1B41F05B /* UITestLaunchOptions.swift */; };
+		FD8DCEF5900FC08F683A429E /* TemplateEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 242B55F289C5F8B06F2CF9BB /* TemplateEditorView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -150,6 +153,7 @@
 		200D99B6AB510ECF667CEE5C /* UITestGroupInviteServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UITestGroupInviteServices.swift; sourceTree = "<group>"; };
 		2287EF2CFCA8B114A60F6AFC /* GroupInviteAcceptanceServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupInviteAcceptanceServiceTests.swift; sourceTree = "<group>"; };
 		23D7DDF55A40DF238027AA99 /* QuestionnaireQuestionsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireQuestionsTests.swift; sourceTree = "<group>"; };
+		242B55F289C5F8B06F2CF9BB /* TemplateEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TemplateEditorView.swift; sourceTree = "<group>"; };
 		24B96F669A432B6270F4F6F9 /* QuestionnaireStep.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuestionnaireStep.swift; sourceTree = "<group>"; };
 		2840203252000E11AD08D9C6 /* UserNotifications.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UserNotifications.framework; path = System/Library/Frameworks/UserNotifications.framework; sourceTree = SDKROOT; };
 		2976787324A4A52CA30B0F04 /* GroupInviteAcceptanceServiceEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupInviteAcceptanceServiceEnvironment.swift; sourceTree = "<group>"; };
@@ -168,6 +172,7 @@
 		43446AFFAFAB85D630129C70 /* GetReadyApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyApp.swift; sourceTree = "<group>"; };
 		442060D7EE7848D61E2353E8 /* GroupPlanAuthService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupPlanAuthService.swift; sourceTree = "<group>"; };
 		485C84DF1E78C0649953E443 /* TaskExpirationSettingsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationSettingsStoreTests.swift; sourceTree = "<group>"; };
+		489A7A96E259ECD7534DE60E /* PersonalTemplateViewModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalTemplateViewModels.swift; sourceTree = "<group>"; };
 		48F1630B0274EE31D1017B8E /* CreateSharedEventViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateSharedEventViewModel.swift; sourceTree = "<group>"; };
 		49ECDC3D1A0002EFE83CED3F /* AlarmDiagnosticsStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlarmDiagnosticsStoreTests.swift; sourceTree = "<group>"; };
 		4BA0401B6F5DCFDACB732521 /* TaskExpirationSettingsEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskExpirationSettingsEnvironment.swift; sourceTree = "<group>"; };
@@ -175,6 +180,7 @@
 		5B785AF351D97E631DD08E68 /* GroupPlanSupabaseContracts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GroupPlanSupabaseContracts.swift; sourceTree = "<group>"; };
 		5C8A7C4657DCB9D6422E0DB4 /* CreateEventViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CreateEventViewModel.swift; sourceTree = "<group>"; };
 		5CB72987E143B82B9C0C9A1C /* Event.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Event.swift; sourceTree = "<group>"; };
+		5EB275C62A8A77547403D1DF /* PersonalTemplateViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PersonalTemplateViewModelTests.swift; sourceTree = "<group>"; };
 		5FD5AED152FA96BDC31D89DB /* SharedEventDetailHostView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedEventDetailHostView.swift; sourceTree = "<group>"; };
 		627A6C0B00D1DE3685C3AA21 /* GetReadySmokeUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadySmokeUITests.swift; sourceTree = "<group>"; };
 		62C62442914FD26F1DA0BDB6 /* GetReadyUITestCase.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GetReadyUITestCase.swift; sourceTree = "<group>"; };
@@ -277,6 +283,7 @@
 				24B96F669A432B6270F4F6F9 /* QuestionnaireStep.swift */,
 				2FBA2AB0B768571B4BB9BB09 /* SettingsView.swift */,
 				5FD5AED152FA96BDC31D89DB /* SharedEventDetailHostView.swift */,
+				242B55F289C5F8B06F2CF9BB /* TemplateEditorView.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
@@ -352,6 +359,7 @@
 				1D9746D193402D55A3400C3F /* InviteAcceptViewModel.swift */,
 				7498404946A46E0BC831DF63 /* LocationCompleterClient.swift */,
 				D2BB945A5DE295ADF1122C85 /* LocationSearchViewModel.swift */,
+				489A7A96E259ECD7534DE60E /* PersonalTemplateViewModels.swift */,
 				76BBC80351ECBA8B9850A942 /* QuestionnaireRules.swift */,
 				90E6124935786BEABDCB2BDA /* QuestionnaireViewModel.swift */,
 				9610519A7F20BA4A9871F5AA /* TaskExpirationSettingsStore.swift */,
@@ -478,6 +486,7 @@
 				8937E12C8BF7B67497408B09 /* LocationSearchViewModelTests.swift */,
 				C4D5C3C82006EA40447E2BC9 /* NativeAlarmServiceTests.swift */,
 				874F7B849E9099D6B0BEA577 /* ParticipantStatusSyncServiceTests.swift */,
+				5EB275C62A8A77547403D1DF /* PersonalTemplateViewModelTests.swift */,
 				F837CAA12B4D0CD217F3CEF2 /* QuestionnaireModelsTests.swift */,
 				23D7DDF55A40DF238027AA99 /* QuestionnaireQuestionsTests.swift */,
 				F59FDEDAE4FD35B84B27BE1E /* QuestionnaireRulesTests.swift */,
@@ -677,6 +686,7 @@
 				E469C7BD2AF9C3C6384A76B8 /* OnboardingView.swift in Sources */,
 				C5CEFB3163CC76BB5E3C62C1 /* ParticipantStatusSyncService.swift in Sources */,
 				994195F65C8B31DB8479669D /* ParticipantStatusSyncServiceEnvironment.swift in Sources */,
+				6707D23727682485A6894C56 /* PersonalTemplateViewModels.swift in Sources */,
 				A7F4DD73A24D82EB2982909B /* QuestionKind.swift in Sources */,
 				FA660532BC6247FB7C0B867E /* QuestionnaireModels.swift in Sources */,
 				00446D9A03A71F4FA20B0C86 /* QuestionnaireQuestions.swift in Sources */,
@@ -699,6 +709,7 @@
 				6E6971A9E56749ADDE767C42 /* TaskExpirationSettingsEnvironment.swift in Sources */,
 				D7D1BE293841DD90ABC071C4 /* TaskExpirationSettingsStore.swift in Sources */,
 				E457238A1642746B8897F8F6 /* Template.swift in Sources */,
+				FD8DCEF5900FC08F683A429E /* TemplateEditorView.swift in Sources */,
 				70E94802D0BDF31E4EE5B135 /* TravelService.swift in Sources */,
 				0C998D130E6A932A76CB8314 /* TravelServiceEnvironment.swift in Sources */,
 				F4C37C02D96638F2A525A760 /* UITestBootstrap.swift in Sources */,
@@ -727,6 +738,7 @@
 				E197A9D2EE172B8422BA7A51 /* LocationSearchViewModelTests.swift in Sources */,
 				68B251A59D2DD0420840E117 /* NativeAlarmServiceTests.swift in Sources */,
 				EC5EF71CC28414579AEA3B7B /* ParticipantStatusSyncServiceTests.swift in Sources */,
+				D17C6AAE82E4915D5EDBE9F1 /* PersonalTemplateViewModelTests.swift in Sources */,
 				51A9BDDABD332AABE3E18C19 /* QuestionnaireModelsTests.swift in Sources */,
 				FB00FC65325894EFEECAE7AE /* QuestionnaireQuestionsTests.swift in Sources */,
 				846697F7E38A8C2529ED345D /* QuestionnaireRulesTests.swift in Sources */,

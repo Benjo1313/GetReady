@@ -19,8 +19,13 @@ final class CreateEventViewModel {
     var selectedTemplate: BuiltInTemplates.Entry? = nil
     var travelWarning: String? = nil
     var sharedEventID: UUID? = nil
+    var bufferMinutes: Int = 10
 
-    init(sharedPrep: SharedPrepConfiguration? = nil) {
+    init(sharedPrep: SharedPrepConfiguration? = nil, customTemplate: Template? = nil) {
+        if let customTemplate {
+            apply(customTemplate)
+        }
+
         guard let sharedPrep else { return }
 
         eventName = sharedPrep.eventName
@@ -42,6 +47,23 @@ final class CreateEventViewModel {
         tasks = entry.tasks
         selectedTemplate = entry
         currentStep = .details
+    }
+
+    func selectCustomTemplate(_ template: Template) {
+        apply(template)
+        currentStep = .details
+    }
+
+    func saveCurrentTasksAsTemplate(named name: String, in context: ModelContext) throws {
+        try PersonalTemplateBuilder.insertTemplate(
+            name: name,
+            tasks: tasks,
+            bufferMinutes: bufferMinutes,
+            defaultLocation: destination,
+            defaultLatitude: destinationLatitude,
+            defaultLongitude: destinationLongitude,
+            in: context
+        )
     }
 
     func createEvent(in context: ModelContext, alarmService: AlarmService) async throws {
@@ -70,7 +92,8 @@ final class CreateEventViewModel {
         expirationSettings: TaskExpirationSettings
     ) async throws {
         let taskInputs = tasks.map { TaskInput(name: $0.name, durationMinutes: $0.defaultDurationMinutes) }
-        let scheduled = ScheduleEngine.schedule(tasks: taskInputs, deadline: arrivalTime)
+        let schedulingDeadline = arrivalTime.addingTimeInterval(Double(-max(0, bufferMinutes) * 60))
+        let scheduled = ScheduleEngine.schedule(tasks: taskInputs, deadline: schedulingDeadline)
 
         let trimmedDestination = destination.trimmingCharacters(in: .whitespacesAndNewlines)
         let hasLocation = !trimmedDestination.isEmpty
@@ -80,7 +103,8 @@ final class CreateEventViewModel {
             location: hasLocation ? trimmedDestination : nil,
             latitude: hasLocation ? destinationLatitude : nil,
             longitude: hasLocation ? destinationLongitude : nil,
-            sharedEventID: sharedEventID
+            sharedEventID: sharedEventID,
+            bufferMinutes: bufferMinutes
         )
         context.insert(event)
 
@@ -135,6 +159,18 @@ final class CreateEventViewModel {
         if label.contains("walking") || label.contains("cycling") { return .walking }
         if label.contains("transit") { return .transit }
         return .automobile
+    }
+
+    private func apply(_ template: Template) {
+        eventName = template.name
+        tasks = template.taskDefinitions.map {
+            TaskDefinition(name: $0.name, defaultDurationMinutes: $0.defaultDurationMinutes)
+        }
+        bufferMinutes = max(0, template.bufferMinutes)
+        destination = template.defaultLocation ?? ""
+        destinationLatitude = template.defaultLatitude
+        destinationLongitude = template.defaultLongitude
+        selectedTemplate = nil
     }
 }
 

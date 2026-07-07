@@ -14,6 +14,7 @@ struct ActiveEventView: View {
     @State private var liveActivityError: String?
     @State private var now: Date = Date()
     @State private var lastParticipantSyncMinute: Int?
+    @State private var showingSaveTemplate = false
 
     init(event: Event) {
         self.event = event
@@ -46,6 +47,16 @@ struct ActiveEventView: View {
         .animation(.easeInOut(duration: 0.3), value: liveActivityStarted)
         .navigationTitle(event.name)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .primaryAction) {
+                Button {
+                    showingSaveTemplate = true
+                } label: {
+                    Image(systemName: "square.and.arrow.down")
+                }
+                .accessibilityIdentifier("activeEvent.saveAsTemplateButton")
+            }
+        }
         .onReceive(Timer.publish(every: 1, on: .main, in: .common).autoconnect()) { tick in
             now = tick
             Task {
@@ -76,6 +87,9 @@ struct ActiveEventView: View {
             if let error = liveActivityError {
                 Text(error)
             }
+        }
+        .sheet(isPresented: $showingSaveTemplate) {
+            SaveEventTemplateView(event: event)
         }
     }
 

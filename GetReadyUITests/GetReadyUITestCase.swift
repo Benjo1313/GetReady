@@ -1,5 +1,6 @@
 import XCTest
 
+@MainActor
 class GetReadyUITestCase: XCTestCase {
     func launchOnboardingSmokeTestApp() -> XCUIApplication {
         let app = XCUIApplication()

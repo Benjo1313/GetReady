@@ -5,10 +5,13 @@ import UIKit
 struct HomeView: View {
     @Query(sort: \Event.arrivalTime) private var events: [Event]
     @Query(sort: \SharedEvent.arrivalTime) private var sharedEvents: [SharedEvent]
+    @Query(sort: \Template.name) private var personalTemplates: [Template]
     @State private var showingCreateEvent = false
     @State private var showingCreateSharedEvent = false
     @State private var showingCreateOptions = false
+    @State private var showingTemplateEditor = false
     @State private var showingSettings = false
+    @State private var quickStartTemplate: Template?
     @Environment(\.modelContext) private var context
     @Environment(\.alarmService) private var alarmService
     @Environment(\.liveActivityManager) private var liveActivityManager
@@ -22,33 +25,47 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             List {
-                ForEach(homeItems) { item in
-                    switch item {
-                    case .personal(let event):
-                        NavigationLink(destination: ActiveEventView(event: event)) {
-                            HomeEventRow(
-                                title: event.name,
-                                arrivalTime: event.arrivalTime,
-                                badge: "Personal"
-                            )
-                        }
-                        .accessibilityIdentifier("home.event.\(event.id.uuidString)")
-                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                            Button(role: .destructive) {
-                                Task { await deleteEvent(event) }
-                            } label: {
-                                Label("Delete", systemImage: "trash")
+                templatesSection
+
+                if homeItems.isEmpty {
+                    Section {
+                        ContentUnavailableView(
+                            "No Events",
+                            systemImage: "clock",
+                            description: Text("Tap + to create your first event.")
+                        )
+                    }
+                } else {
+                    Section("Events") {
+                        ForEach(homeItems) { item in
+                            switch item {
+                            case .personal(let event):
+                                NavigationLink(destination: ActiveEventView(event: event)) {
+                                    HomeEventRow(
+                                        title: event.name,
+                                        arrivalTime: event.arrivalTime,
+                                        badge: "Personal"
+                                    )
+                                }
+                                .accessibilityIdentifier("home.event.\(event.id.uuidString)")
+                                .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                    Button(role: .destructive) {
+                                        Task { await deleteEvent(event) }
+                                    } label: {
+                                        Label("Delete", systemImage: "trash")
+                                    }
+                                }
+                            case .shared(let sharedEvent):
+                                NavigationLink(destination: SharedEventDetailView(sharedEvent: sharedEvent)) {
+                                    HomeEventRow(
+                                        title: sharedEvent.name,
+                                        arrivalTime: sharedEvent.arrivalTime,
+                                        badge: "Shared"
+                                    )
+                                }
+                                .accessibilityIdentifier("home.sharedEvent.\(sharedEvent.id.uuidString)")
                             }
                         }
-                    case .shared(let sharedEvent):
-                        NavigationLink(destination: SharedEventDetailView(sharedEvent: sharedEvent)) {
-                            HomeEventRow(
-                                title: sharedEvent.name,
-                                arrivalTime: sharedEvent.arrivalTime,
-                                badge: "Shared"
-                            )
-                        }
-                        .accessibilityIdentifier("home.sharedEvent.\(sharedEvent.id.uuidString)")
                     }
                 }
             }
@@ -88,17 +105,6 @@ struct HomeView: View {
                 }
                 Button("Cancel", role: .cancel) {}
             }
-            .overlay {
-                if homeItems.isEmpty {
-                    ContentUnavailableView(
-                        "No Events",
-                        systemImage: "clock",
-                        description: Text("Tap + to create your first event.")
-                    )
-                    .transition(.opacity)
-                }
-            }
-            .animation(.easeInOut(duration: 0.3), value: homeItems.isEmpty)
             .sheet(isPresented: $showingCreateEvent) {
                 CreateEventView()
             }
@@ -106,6 +112,12 @@ struct HomeView: View {
                 if AppFeatureFlags.groupPlansEnabled {
                     CreateSharedEventView()
                 }
+            }
+            .sheet(isPresented: $showingTemplateEditor) {
+                TemplateEditorView()
+            }
+            .sheet(item: $quickStartTemplate) { template in
+                CreateEventView(customTemplate: template)
             }
             .sheet(isPresented: $showingSettings) {
                 SettingsView()
@@ -137,6 +149,27 @@ struct HomeView: View {
             .onReceive(NotificationCenter.default.publisher(for: GroupPlanPushBridge.remoteNotificationDidArrive)) { _ in
                 Task<Void, Never> { await refreshGroupPlanState() }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var templatesSection: some View {
+        Section(personalTemplates.isEmpty ? "Templates" : "Quick Start") {
+            ForEach(personalTemplates) { template in
+                Button {
+                    quickStartTemplate = template
+                } label: {
+                    HomeTemplateRow(template: template)
+                }
+                .accessibilityIdentifier("home.template.\(template.id.uuidString)")
+            }
+
+            Button {
+                showingTemplateEditor = true
+            } label: {
+                Label("Create Custom Template", systemImage: "square.and.pencil")
+            }
+            .accessibilityIdentifier("home.createCustomTemplateButton")
         }
     }
 
@@ -264,5 +297,37 @@ private struct HomeEventRow: View {
                 .background(.secondary.opacity(0.12), in: Capsule())
         }
         .padding(.vertical, 2)
+    }
+}
+
+private struct HomeTemplateRow: View {
+    let template: Template
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Image(systemName: "arrow.clockwise.circle")
+                .foregroundStyle(.blue)
+                .font(.title3)
+
+            VStack(alignment: .leading, spacing: 4) {
+                Text(template.name)
+                    .font(.headline)
+                    .foregroundStyle(.primary)
+                HStack(spacing: 6) {
+                    Text("\(template.taskDefinitions.count) tasks")
+                    Text("·")
+                    Text("~\(template.taskDefinitions.map(\.defaultDurationMinutes).reduce(0, +)) min")
+                    if template.bufferMinutes > 0 {
+                        Text("·")
+                        Text("\(template.bufferMinutes) min buffer")
+                    }
+                }
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            }
+
+            Spacer()
+        }
+        .padding(.vertical, 4)
     }
 }

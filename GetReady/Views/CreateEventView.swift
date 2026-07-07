@@ -18,13 +18,17 @@ struct CreateEventView: View {
     @State private var isCreating = false
     @State private var errorMessage: String?
 
-    init(sharedPrep: SharedPrepConfiguration? = nil) {
-        _vm = State(initialValue: CreateEventViewModel(sharedPrep: sharedPrep))
+    init(sharedPrep: SharedPrepConfiguration? = nil, customTemplate: Template? = nil) {
+        _vm = State(initialValue: CreateEventViewModel(sharedPrep: sharedPrep, customTemplate: customTemplate))
         let locationSearchVM = LocationSearchViewModel()
-        if let sharedPrep, let location = sharedPrep.location {
-            locationSearchVM.queryFragment = location
-            locationSearchVM.selectedAddress = location
-            if let latitude = sharedPrep.latitude, let longitude = sharedPrep.longitude {
+        let initialLocation = sharedPrep?.location ?? customTemplate?.defaultLocation
+        let initialLatitude = sharedPrep?.latitude ?? customTemplate?.defaultLatitude
+        let initialLongitude = sharedPrep?.longitude ?? customTemplate?.defaultLongitude
+
+        if let initialLocation {
+            locationSearchVM.queryFragment = initialLocation
+            locationSearchVM.selectedAddress = initialLocation
+            if let latitude = initialLatitude, let longitude = initialLongitude {
                 locationSearchVM.selectedCoordinate = CLLocationCoordinate2D(
                     latitude: latitude,
                     longitude: longitude
@@ -149,9 +153,30 @@ struct CreateEventView: View {
 
 private struct TemplatePickerStep: View {
     @Bindable var vm: CreateEventViewModel
+    @Query(sort: \Template.name) private var personalTemplates: [Template]
+    @State private var showingTemplateEditor = false
 
     var body: some View {
         List {
+            if !personalTemplates.isEmpty {
+                Section("My templates") {
+                    ForEach(personalTemplates) { template in
+                        Button {
+                            withAnimation(.easeInOut(duration: 0.3)) {
+                                vm.selectCustomTemplate(template)
+                            }
+                        } label: {
+                            TemplateSummaryRow(
+                                name: template.name,
+                                taskCount: template.taskDefinitions.count,
+                                totalMinutes: template.taskDefinitions.totalDurationMinutes,
+                                bufferMinutes: template.bufferMinutes
+                            )
+                        }
+                    }
+                }
+            }
+
             Section("Choose a template") {
                 ForEach(BuiltInTemplates.all) { entry in
                     Button {
@@ -159,15 +184,12 @@ private struct TemplatePickerStep: View {
                             vm.selectTemplate(entry)
                         }
                     } label: {
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(entry.name)
-                                .font(.headline)
-                                .foregroundStyle(.primary)
-                            Text("\(entry.tasks.count) tasks · ~\(entry.tasks.map(\.defaultDurationMinutes).reduce(0, +)) min")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(.vertical, 4)
+                        TemplateSummaryRow(
+                            name: entry.name,
+                            taskCount: entry.tasks.count,
+                            totalMinutes: entry.tasks.totalDurationMinutes,
+                            bufferMinutes: nil
+                        )
                     }
                 }
             }
@@ -187,6 +209,18 @@ private struct TemplatePickerStep: View {
                 }
                 .accessibilityIdentifier("createEvent.startFromScratchButton")
             }
+
+            Section {
+                Button {
+                    showingTemplateEditor = true
+                } label: {
+                    Label("Create Custom Template", systemImage: "square.and.pencil")
+                }
+                .accessibilityIdentifier("createEvent.createCustomTemplateButton")
+            }
+        }
+        .sheet(isPresented: $showingTemplateEditor) {
+            TemplateEditorView()
         }
     }
 }
@@ -212,7 +246,21 @@ private struct DetailsStep: View {
                     in: Date.now...,
                     displayedComponents: [.date, .hourAndMinute]
                 )
-                .datePickerStyle(.graphical)
+                .datePickerStyle(.compact)
+            }
+
+            Section {
+                Stepper(
+                    "\(vm.bufferMinutes) min buffer",
+                    value: $vm.bufferMinutes,
+                    in: 0...60,
+                    step: 5
+                )
+            } header: {
+                Text("Buffer")
+            } footer: {
+                Text("GetReady schedules tasks to finish before your deadline by this amount.")
+                    .font(.caption)
             }
 
             Section {
@@ -349,6 +397,10 @@ private struct TaskReviewStep: View {
                 .onMove { vm.tasks.move(fromOffsets: $0, toOffset: $1) }
             } header: {
                 Text("Tasks · \(totalMinutes) min total")
+            } footer: {
+                if vm.bufferMinutes > 0 {
+                    Text("Schedule will finish \(vm.bufferMinutes) min before arrival.")
+                }
             }
 
             Section {
@@ -382,6 +434,39 @@ private struct TaskReviewStep: View {
     }
 
     private var totalMinutes: Int {
-        vm.tasks.map(\.defaultDurationMinutes).reduce(0, +)
+        vm.tasks.totalDurationMinutes
+    }
+}
+
+private struct TemplateSummaryRow: View {
+    let name: String
+    let taskCount: Int
+    let totalMinutes: Int
+    let bufferMinutes: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(name)
+                .font(.headline)
+                .foregroundStyle(.primary)
+            HStack(spacing: 6) {
+                Text("\(taskCount) tasks")
+                Text("·")
+                Text("~\(totalMinutes) min")
+                if let bufferMinutes, bufferMinutes > 0 {
+                    Text("·")
+                    Text("\(bufferMinutes) min buffer")
+                }
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 4)
+    }
+}
+
+private extension Array where Element == TaskDefinition {
+    var totalDurationMinutes: Int {
+        map(\.defaultDurationMinutes).reduce(0, +)
     }
 }

@@ -49,10 +49,10 @@ GetReady/
 │   ├── Secrets.swift                  — GITIGNORED — local Supabase values for dormant group plan work
 │   └── Secrets.swift.example          — Committed placeholder
 ├── Models/
-│   ├── Event.swift                    — SwiftData: id, name, arrivalTime, createdAt, sharedEventID?, checkpoints
+│   ├── Event.swift                    — SwiftData: id, name, arrivalTime, bufferMinutes, createdAt, sharedEventID?, checkpoints
 │   ├── Checkpoint.swift               — SwiftData: id, name, startTime, durationMinutes, isCompleted, event?
 │   ├── SharedEvent.swift              — SwiftData mirror of Supabase shared_events + children
-│   ├── Template.swift                 — SwiftData Template + TaskDefinition value type (Codable, Identifiable)
+│   ├── Template.swift                 — SwiftData personal Template + buffer/default destination + TaskDefinition value type
 │   ├── QuestionnaireModels.swift      — QuestionnaireQuestion, QuestionOption, QuestionAnswer
 │   └── QuestionKind.swift             — QuestionKind enum (grooming, transport, meal, packing, checkIn, general)
 ├── Templates/
@@ -61,23 +61,25 @@ GetReady/
 ├── ViewModels/
 │   ├── ActiveEventViewModel.swift     — Sorted checkpoints, toggle completion, live activity updates
 │   ├── CheckpointProgress.swift       — Checkpoint timing/progress helpers incl. effective start logic
-│   ├── CreateEventViewModel.swift     — Step enum, event fields, SharedPrepConfiguration for group-anchored prep
+│   ├── CreateEventViewModel.swift     — Step enum, event fields, buffer scheduling, custom-template selection
 │   ├── CreateSharedEventViewModel.swift — Manual checkpoint editor, share-link exposure, duplicate-submit guard
 │   ├── InviteAcceptViewModel.swift    — Invite preview loading, display-name validation, acceptance, error state
 │   ├── LocationSearchViewModel.swift  — Autocomplete + resolve VM; injects LocalSearchClient + LocationCompleterClient
 │   ├── LocationCompleterClient.swift  — LocationSuggestion value type + LocationCompleterClient protocol
 │   ├── QuestionnaireViewModel.swift   — Question state, selectedAnswers, allAnswered, answers, buildTasks(template:)
 │   ├── QuestionnaireRules.swift       — Pure deterministic rule engine that adjusts template tasks from answers
+│   ├── PersonalTemplateViewModels.swift — Create/save reusable personal templates from scratch or events
 │   └── TaskExpirationSettingsStore.swift — Persistent task-expiration alert settings
 ├── Views/
 │   ├── ActiveEventView.swift          — Next-up + full checkpoint list
 │   ├── CreateEventView.swift          — Multi-step sheet; SharedPrepConfiguration support is dormant while group plans are disabled
 │   ├── CreateSharedEventView.swift    — Dormant host-only manual checkpoint editor + share link sheet
-│   ├── HomeView.swift                 — Personal event list; group-plan rows/actions are gated off
+│   ├── HomeView.swift                 — Personal event list + quick-start custom templates; group-plan rows/actions are gated off
 │   ├── InviteAcceptView.swift         — Dormant deep-link entry: preview → display name → join
 │   ├── OnboardingView.swift           — First-launch 4-page onboarding: welcome, notifications, location, get started
 │   ├── QuestionnaireStep.swift        — Question cards + OptionChip tap-to-select
 │   ├── SettingsView.swift             — Task expiration alert settings, native alarm permission, diagnostics
+│   ├── TemplateEditorView.swift       — Custom template editor + save-event-as-template sheet
 │   └── SharedEventDetailHostView.swift — Shared-event detail (typealias → SharedEventDetailView)
 └── Services/
     ├── AlarmDiagnosticsStore.swift    — Persisted AlarmKit diagnostic log
@@ -197,10 +199,14 @@ Template Picker → Details → [Questionnaire*] → Task Review → (create)
 
 `*` Questionnaire step only appears when a template is selected. "Start from scratch" skips it.
 
-- **Template Picker** — shows `BuiltInTemplates.all` + "Start from scratch"
-- **Details** — event name + arrival time DatePicker + destination autocomplete (`LocationSearchViewModel` with `MKLocalSearchCompleter`, compact map preview + resolved address label)
+- **Template Picker** — shows saved personal templates, `BuiltInTemplates.all`, "Start from scratch", and "Create Custom Template"
+- **Details** — event name + arrival time DatePicker + buffer stepper + destination autocomplete (`LocationSearchViewModel` with `MKLocalSearchCompleter`, compact map preview + resolved address label)
 - **Questionnaire** — loads hardcoded questions for the template, user taps chips, taps "Build My Schedule" → `QuestionnaireViewModel.buildTasks` runs `QuestionnaireRules.adjustedTasks` synchronously → returns `[TaskDefinition]` → `applyTravelETA` overwrites the Travel task duration with a real MapKit ETA (if destination entered)
 - **Task Review** — editable list (stepper per task, delete/reorder), "Create Event" button
+
+**Personal templates** — User-created `Template` rows store reusable task lists, default buffer minutes, and optional default destination copied from saved events. `HomeView` shows templates as Quick Start rows. `ActiveEventView` can save an existing event's chronological checkpoints back as a reusable template.
+
+**Buffers** — `CreateEventViewModel.bufferMinutes` defaults to 10 for new personal events. Scheduling uses `arrivalTime - bufferMinutes` as the deadline, while `Event.arrivalTime` remains the real arrival deadline.
 
 ## Data Models (actual, as built)
 
@@ -214,6 +220,7 @@ Template Picker → Details → [Questionnaire*] → Task Review → (create)
     var latitude: Double?       // resolved coordinate, nil if no autocomplete selection
     var longitude: Double?
     var sharedEventID: UUID?    // non-nil = personal prep anchored to a SharedEvent
+    var bufferMinutes: Int      // schedule finishes this many minutes before arrivalTime
     @Relationship(deleteRule: .cascade) var checkpoints: [Checkpoint]
 }
 
@@ -224,6 +231,17 @@ Template Picker → Details → [Questionnaire*] → Task Review → (create)
     var durationMinutes: Int
     var isCompleted: Bool
     var event: Event?
+}
+
+@Model final class Template {
+    var id: UUID
+    var name: String
+    var taskDefinitions: [TaskDefinition]
+    var bufferMinutes: Int
+    var defaultLocation: String?
+    var defaultLatitude: Double?
+    var defaultLongitude: Double?
+    var createdAt: Date
 }
 
 // Group plan — local mirrors of Supabase rows
@@ -275,6 +293,8 @@ struct TaskDefinition: Codable, Identifiable {
 ```
 
 **`Event.location`** — optional destination address stored on creation. Set from `CreateEventViewModel.destination` (trimmed, nil if empty).
+
+**`Event.bufferMinutes`** — personal scheduling cushion. Checkpoints are scheduled backward from `arrivalTime - bufferMinutes`, but arrival display and Live Activity deadline remain `arrivalTime`.
 
 **Group plan enums** (all in `GroupPlanSupabaseContracts.swift`): `GroupPlanRole` (`.host`/`.invitee`), `GroupPlanSharingTier` (`.status`/`.eta`/`.full`), `GroupPlanParticipantStatus` (`.notStarted`/`.onTrack`/`.behind`/`.arrived`). Raw values match Supabase column check constraints.
 
@@ -332,7 +352,7 @@ Current status: group-plan code and docs are preserved for future work, but the 
 
 Anonymous users use the `authenticated` Postgres role. RLS checks `(auth.jwt()->>'is_anonymous')::boolean` where host-only behavior matters.
 
-**HomeView layout:** Current app mode is personal-only: the `+` button opens `CreateEventView` directly, shared rows are hidden, invite URLs are ignored, and group sync/realtime/push work returns early. When group plans are re-enabled, the preserved layout is a flat list sorted by arrival time with type badges and linked personal prep nested inside `SharedEventDetailView`.
+**HomeView layout:** Current app mode is personal-only: Quick Start templates appear above personal events, the `+` button opens `CreateEventView` directly, shared rows are hidden, invite URLs are ignored, and group sync/realtime/push work returns early. When group plans are re-enabled, the preserved layout includes shared rows sorted by arrival time with type badges and linked personal prep nested inside `SharedEventDetailView`.
 
 **Deferred (post-POC):** Full-timeline sharing tier, host edit propagation, N-person/wedding scale, anonymous→Apple upgrade UX, carpool grouping.
 
