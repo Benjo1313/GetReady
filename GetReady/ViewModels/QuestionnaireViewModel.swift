@@ -32,14 +32,7 @@ final class QuestionnaireViewModel {
         }
     }
 
-    func buildTasks(
-        aiService: AIService,
-        template: BuiltInTemplates.Entry
-    ) async throws -> [TaskDefinition] {
-        return try await aiService.buildTaskList(
-            templateName: template.name,
-            defaultTasks: template.tasks,
-            answers: answers
-        )
+    func buildTasks(template: BuiltInTemplates.Entry) -> [TaskDefinition] {
+        QuestionnaireRules.adjustedTasks(template: template, answers: answers)
     }
 }

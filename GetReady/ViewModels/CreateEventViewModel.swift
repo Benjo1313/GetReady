@@ -18,13 +18,27 @@ final class CreateEventViewModel {
     var tasks: [TaskDefinition] = []
     var selectedTemplate: BuiltInTemplates.Entry? = nil
     var travelWarning: String? = nil
+    var sharedEventID: UUID? = nil
+
+    init(sharedPrep: SharedPrepConfiguration? = nil) {
+        guard let sharedPrep else { return }
+
+        eventName = sharedPrep.eventName
+        arrivalTime = sharedPrep.arrivalTime
+        destination = sharedPrep.location ?? ""
+        destinationLatitude = sharedPrep.latitude
+        destinationLongitude = sharedPrep.longitude
+        sharedEventID = sharedPrep.sharedEventID
+    }
 
     var nextStepAfterDetails: Step {
         selectedTemplate != nil ? .questionnaire : .taskReview
     }
 
     func selectTemplate(_ entry: BuiltInTemplates.Entry) {
-        eventName = entry.name
+        if eventName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            eventName = entry.name
+        }
         tasks = entry.tasks
         selectedTemplate = entry
         currentStep = .details
@@ -65,7 +79,8 @@ final class CreateEventViewModel {
             arrivalTime: arrivalTime,
             location: hasLocation ? trimmedDestination : nil,
             latitude: hasLocation ? destinationLatitude : nil,
-            longitude: hasLocation ? destinationLongitude : nil
+            longitude: hasLocation ? destinationLongitude : nil,
+            sharedEventID: sharedEventID
         )
         context.insert(event)
 
@@ -121,4 +136,13 @@ final class CreateEventViewModel {
         if label.contains("transit") { return .transit }
         return .automobile
     }
+}
+
+struct SharedPrepConfiguration: Equatable {
+    let sharedEventID: UUID
+    let eventName: String
+    let arrivalTime: Date
+    let location: String?
+    let latitude: Double?
+    let longitude: Double?
 }

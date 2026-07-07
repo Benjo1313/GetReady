@@ -13,7 +13,7 @@ struct UITestBootstrapTests {
         defaults.removePersistentDomain(forName: suiteName)
 
         let container = try ModelContainer(
-            for: Event.self, Checkpoint.self, Template.self,
+            for: Event.self, Checkpoint.self, Template.self, SharedEvent.self, SharedCheckpoint.self, Participant.self,
             configurations: ModelConfiguration(isStoredInMemoryOnly: true)
         )
         let context = ModelContext(container)

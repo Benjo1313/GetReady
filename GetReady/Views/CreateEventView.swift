@@ -7,17 +7,32 @@ import MapKit
 struct CreateEventView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.alarmService) private var alarmService
-    @Environment(\.aiService) private var aiService
     @Environment(\.travelService) private var travelService
     @Environment(\.taskExpirationScheduler) private var taskExpirationScheduler
     @Environment(\.taskExpirationSettingsStore) private var taskExpirationSettingsStore
     @Environment(\.dismiss) private var dismiss
 
-    @State private var vm = CreateEventViewModel()
+    @State private var vm: CreateEventViewModel
     @State private var questionnaireVM = QuestionnaireViewModel()
-    @State private var locationSearchVM = LocationSearchViewModel()
+    @State private var locationSearchVM: LocationSearchViewModel
     @State private var isCreating = false
     @State private var errorMessage: String?
+
+    init(sharedPrep: SharedPrepConfiguration? = nil) {
+        _vm = State(initialValue: CreateEventViewModel(sharedPrep: sharedPrep))
+        let locationSearchVM = LocationSearchViewModel()
+        if let sharedPrep, let location = sharedPrep.location {
+            locationSearchVM.queryFragment = location
+            locationSearchVM.selectedAddress = location
+            if let latitude = sharedPrep.latitude, let longitude = sharedPrep.longitude {
+                locationSearchVM.selectedCoordinate = CLLocationCoordinate2D(
+                    latitude: latitude,
+                    longitude: longitude
+                )
+            }
+        }
+        _locationSearchVM = State(initialValue: locationSearchVM)
+    }
 
     var body: some View {
         NavigationStack {
@@ -99,20 +114,16 @@ struct CreateEventView: View {
         isCreating = true
         defer { isCreating = false }
         guard let template = vm.selectedTemplate else { return }
-        do {
-            let aiTasks = try await questionnaireVM.buildTasks(aiService: aiService, template: template)
-            let updatedTasks = await vm.applyTravelETA(
-                tasks: aiTasks,
-                answers: questionnaireVM.answers,
-                travelService: travelService,
-                coordinate: locationSearchVM.selectedCoordinate
-            )
-            withAnimation(.easeInOut(duration: 0.3)) {
-                vm.tasks = updatedTasks
-                vm.currentStep = .taskReview
-            }
-        } catch {
-            errorMessage = error.localizedDescription
+        let baseTasks = questionnaireVM.buildTasks(template: template)
+        let updatedTasks = await vm.applyTravelETA(
+            tasks: baseTasks,
+            answers: questionnaireVM.answers,
+            travelService: travelService,
+            coordinate: locationSearchVM.selectedCoordinate
+        )
+        withAnimation(.easeInOut(duration: 0.3)) {
+            vm.tasks = updatedTasks
+            vm.currentStep = .taskReview
         }
     }
 
@@ -164,7 +175,9 @@ private struct TemplatePickerStep: View {
             Section {
                 Button {
                     withAnimation(.easeInOut(duration: 0.3)) {
-                        vm.eventName = ""
+                        if vm.sharedEventID == nil {
+                            vm.eventName = ""
+                        }
                         vm.tasks = []
                         vm.selectedTemplate = nil
                         vm.currentStep = .details
@@ -172,6 +185,7 @@ private struct TemplatePickerStep: View {
                 } label: {
                     Label("Start from scratch", systemImage: "plus.circle")
                 }
+                .accessibilityIdentifier("createEvent.startFromScratchButton")
             }
         }
     }
@@ -188,6 +202,7 @@ private struct DetailsStep: View {
         Form {
             Section("Event name") {
                 TextField("e.g. Saturday night out", text: $vm.eventName)
+                    .accessibilityIdentifier("createEvent.eventNameField")
             }
 
             Section("Arrival / deadline time") {
@@ -296,6 +311,7 @@ private struct DetailsStep: View {
             .buttonStyle(.borderedProminent)
             .padding()
             .disabled(vm.eventName.trimmingCharacters(in: .whitespaces).isEmpty)
+            .accessibilityIdentifier("createEvent.detailsNextButton")
         }
     }
 
@@ -341,6 +357,7 @@ private struct TaskReviewStep: View {
                 } label: {
                     Label("Add task", systemImage: "plus")
                 }
+                .accessibilityIdentifier("createEvent.addTaskButton")
             }
         }
         .environment(\.editMode, .constant(.active))
@@ -360,6 +377,7 @@ private struct TaskReviewStep: View {
             .buttonStyle(.borderedProminent)
             .padding()
             .disabled(isCreating || vm.tasks.isEmpty)
+            .accessibilityIdentifier("createEvent.submitButton")
         }
     }
 

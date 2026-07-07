@@ -36,10 +36,58 @@ private final class LocationPermissionRequester: NSObject, CLLocationManagerDele
 
 // MARK: - Onboarding
 
+@MainActor
+@Observable
+final class OnboardingAuthModel {
+    var authState: GroupPlanAuthState
+    var isRestoringSession = false
+    var isSigningIn = false
+    var errorMessage: String?
+
+    init(
+        authState: GroupPlanAuthState = .signedOut,
+        errorMessage: String? = nil
+    ) {
+        self.authState = authState
+        self.errorMessage = errorMessage
+    }
+
+    func restoreSession(authService: GroupPlanAuthService) async {
+        isRestoringSession = true
+        defer { isRestoringSession = false }
+
+        authState = await authService.restoreSession()
+    }
+
+    @discardableResult
+    func signInWithGoogle(authService: GroupPlanAuthService) async -> Bool {
+        errorMessage = nil
+        isSigningIn = true
+        defer { isSigningIn = false }
+
+        do {
+            let session = try await authService.signInWithGoogle()
+            authState = .signedIn(session)
+            return true
+        } catch {
+            errorMessage = "Sign in with Google failed. You can try again or continue as guest."
+            return false
+        }
+    }
+
+    func continueAsLocalGuest() {
+        authState = .signedOut
+        errorMessage = nil
+    }
+}
+
 struct OnboardingView: View {
+    @Environment(\.groupPlanAuthService) private var groupPlanAuthService
+
     let onComplete: () -> Void
 
     @State private var currentPage = 0
+    @State private var authModel = OnboardingAuthModel()
     @State private var notificationStatus: String?
     @State private var hasRequestedNotification = false
     @State private var locationStatus: String?
@@ -49,13 +97,21 @@ struct OnboardingView: View {
     var body: some View {
         TabView(selection: $currentPage) {
             welcomePage.tag(0)
-            permissionsPage.tag(1)
-            locationPage.tag(2)
-            getStartedPage.tag(3)
+            if AppFeatureFlags.groupPlansEnabled {
+                accountPage.tag(accountPageIndex)
+            }
+            permissionsPage.tag(permissionsPageIndex)
+            locationPage.tag(locationPageIndex)
+            getStartedPage.tag(getStartedPageIndex)
         }
         .tabViewStyle(.page(indexDisplayMode: .always))
         .indexViewStyle(.page(backgroundDisplayMode: .always))
     }
+
+    private var accountPageIndex: Int { 1 }
+    private var permissionsPageIndex: Int { AppFeatureFlags.groupPlansEnabled ? 2 : 1 }
+    private var locationPageIndex: Int { AppFeatureFlags.groupPlansEnabled ? 3 : 2 }
+    private var getStartedPageIndex: Int { AppFeatureFlags.groupPlansEnabled ? 4 : 3 }
 
     // MARK: - Welcome
 
@@ -74,7 +130,7 @@ struct OnboardingView: View {
                 .padding(.horizontal, 32)
             Spacer()
             Button {
-                withAnimation { currentPage = 1 }
+                withAnimation { currentPage = AppFeatureFlags.groupPlansEnabled ? accountPageIndex : permissionsPageIndex }
             } label: {
                 Text("Next")
                     .frame(maxWidth: .infinity)
@@ -82,6 +138,99 @@ struct OnboardingView: View {
             .buttonStyle(.borderedProminent)
             .padding(.horizontal, 32)
             .padding(.bottom, 48)
+        }
+    }
+
+    // MARK: - Account
+
+    private var accountPage: some View {
+        VStack(spacing: 24) {
+            Spacer()
+            Image(systemName: "person.crop.circle.badge.checkmark")
+                .font(.system(size: 72))
+                .foregroundStyle(Color.accentColor)
+            Text("Save Group Plans")
+                .font(.largeTitle.weight(.bold))
+                .multilineTextAlignment(.center)
+            Text("Sign in with Google to save shared plans with Supabase, or continue as a guest for local-only schedules.")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
+
+            accountStatusView
+
+            Spacer()
+
+            VStack(spacing: 12) {
+                if case .signedIn(let session) = authModel.authState, !session.isAnonymous {
+                    Button {
+                        withAnimation { currentPage = permissionsPageIndex }
+                    } label: {
+                        Text("Continue")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                } else {
+                    Button {
+                        Task {
+                            let didSignIn = await authModel.signInWithGoogle(authService: groupPlanAuthService)
+                            if didSignIn {
+                                withAnimation { currentPage = permissionsPageIndex }
+                            }
+                        }
+                    } label: {
+                        HStack(spacing: 8) {
+                            if authModel.isSigningIn {
+                                ProgressView()
+                                    .tint(.white)
+                            } else {
+                                Image(systemName: "globe")
+                                Text("Sign in with Google")
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(authModel.isSigningIn || authModel.isRestoringSession)
+                    .accessibilityIdentifier("onboarding.googleSignInButton")
+
+                    Button {
+                        authModel.continueAsLocalGuest()
+                        withAnimation { currentPage = permissionsPageIndex }
+                    } label: {
+                        Text("Continue as Guest")
+                            .frame(maxWidth: .infinity)
+                    }
+                    .buttonStyle(.bordered)
+                    .disabled(authModel.isSigningIn || authModel.isRestoringSession)
+                    .accessibilityIdentifier("onboarding.continueAsGuestButton")
+                }
+            }
+            .padding(.horizontal, 32)
+            .padding(.bottom, 48)
+        }
+        .task {
+            guard !authModel.isRestoringSession else { return }
+            await authModel.restoreSession(authService: groupPlanAuthService)
+        }
+    }
+
+    @ViewBuilder
+    private var accountStatusView: some View {
+        if authModel.isRestoringSession {
+            ProgressView("Checking for existing session...")
+                .font(.subheadline)
+        } else if case .signedIn(let session) = authModel.authState, !session.isAnonymous {
+            Label("Signed in with Google", systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green)
+                .font(.subheadline.weight(.medium))
+        } else if let errorMessage = authModel.errorMessage {
+            Text(errorMessage)
+                .font(.footnote)
+                .foregroundStyle(.red)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 32)
         }
     }
 
@@ -122,7 +271,7 @@ struct OnboardingView: View {
                 .disabled(hasRequestedNotification)
 
                 Button {
-                    withAnimation { currentPage = 2 }
+                    withAnimation { currentPage = locationPageIndex }
                 } label: {
                     Text("Skip for Now")
                         .frame(maxWidth: .infinity)
@@ -171,7 +320,7 @@ struct OnboardingView: View {
                 .disabled(hasRequestedLocation)
 
                 Button {
-                    withAnimation { currentPage = 3 }
+                    withAnimation { currentPage = getStartedPageIndex }
                 } label: {
                     Text("Skip for Now")
                         .frame(maxWidth: .infinity)
@@ -223,7 +372,7 @@ struct OnboardingView: View {
             }
             if granted {
                 try? await Task.sleep(for: .seconds(1))
-                withAnimation { currentPage = 2 }
+                withAnimation { currentPage = locationPageIndex }
             }
         } catch {
             withAnimation {
@@ -240,6 +389,6 @@ struct OnboardingView: View {
             locationStatus = granted ? "Location enabled" : "Location not enabled"
         }
         try? await Task.sleep(for: .seconds(1))
-        withAnimation { currentPage = 3 }
+        withAnimation { currentPage = getStartedPageIndex }
     }
 }

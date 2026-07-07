@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GetReady Group Plan POC Mockups</title>
+<style>
+  :root {
+    --page: #1c1c1e;
+    --frame: #000;
+    --bg: #f2f2f7;
+    --card: #fff;
+    --text: #111;
+    --muted: #6e6e73;
+    --line: #e5e5ea;
+    --blue: #007aff;
+    --blue-soft: #e8f2ff;
+    --green: #34c759;
+    --green-soft: #e6f8ea;
+    --orange: #ff9500;
+    --orange-soft: #fff4e0;
+    --red: #ff3b30;
+    --red-soft: #ffe9e7;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 32px 24px 64px;
+    background: var(--page);
+    color: #fff;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  header {
+    max-width: 920px;
+    margin-bottom: 28px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 24px;
+    letter-spacing: -0.25px;
+  }
+  header p {
+    margin: 0;
+    color: #a1a1aa;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .screens {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+    align-items: flex-start;
+  }
+  .screen-col {
+    width: 340px;
+  }
+  .screen-col h2 {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: #d4d4d8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .screen-col .caption {
+    margin: 0 0 12px;
+    color: #85858f;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .iphone {
+    width: 340px;
+    height: 720px;
+    padding: 8px;
+    border-radius: 44px;
+    background: var(--frame);
+    box-shadow: 0 12px 40px rgba(0,0,0,0.5), inset 0 0 0 2px #2a2a2c;
+  }
+  .screen {
+    height: 100%;
+    border-radius: 36px;
+    overflow: hidden;
+    color: var(--text);
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+  .status {
+    height: 44px;
+    padding: 0 26px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+  .island {
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 28px;
+    background: #000;
+    border-radius: 14px;
+  }
+  .nav {
+    min-height: 44px;
+    padding: 8px 16px 10px;
+    border-bottom: 0.5px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .nav .title {
+    font-size: 16px;
+    font-weight: 600;
+  }
+  .nav .action,
+  .nav .back {
+    color: var(--blue);
+    font-size: 16px;
+  }
+  .scroll {
+    flex: 1;
+    overflow-y: auto;
+    padding-bottom: 24px;
+  }
+  .large-title {
+    padding: 8px 16px 4px;
+    font-size: 28px;
+    font-weight: 700;
+    letter-spacing: -0.4px;
+  }
+  .subtitle {
+    padding: 0 16px 14px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .section {
+    padding: 16px 16px 6px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+  .group {
+    margin: 0 16px;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .row {
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 0.5px solid var(--line);
+  }
+  .row:last-child { border-bottom: 0; }
+  .stack {
+    flex: 1;
+    min-width: 0;
+  }
+  .name {
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .meta {
+    margin-top: 3px;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .chev {
+    color: #c7c7cc;
+    font-size: 18px;
+  }
+  .icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .icon.solo { background: linear-gradient(180deg, #8e8e93, #636366); }
+  .icon.host { background: linear-gradient(180deg, #ff9500, #ff6a00); }
+  .icon.invited { background: linear-gradient(180deg, #007aff, #0051d5); }
+  .badge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+    vertical-align: 1px;
+  }
+  .badge.host { background: var(--orange-soft); color: #a35f00; }
+  .badge.invited { background: var(--blue-soft); color: #0051d5; }
+
+  .timeline-row {
+    padding: 10px 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    border-bottom: 0.5px solid var(--line);
+  }
+  .timeline-row:last-child { border-bottom: 0; }
+  .time {
+    width: 66px;
+    flex-shrink: 0;
+    font-size: 14px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .anchor {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    color: #0051d5;
+    background: var(--blue-soft);
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.35px;
+  }
+  .pill {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .pill.ontrack { color: #1d8534; background: var(--green-soft); }
+  .pill.behind { color: #a35f00; background: var(--orange-soft); }
+  .pill.notstarted { color: var(--muted); background: #f0f0f3; }
+  .pill.arrived { color: #0051d5; background: var(--blue-soft); }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(180deg, #5856d6, #3a39a3);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .eta-block {
+    text-align: right;
+    flex-shrink: 0;
+    min-width: 72px;
+  }
+  .eta-time {
+    font-size: 17px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.15px;
+  }
+  .eta-label {
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.2;
+  }
+  .btns {
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 13px;
+    text-align: center;
+    font: inherit;
+    font-size: 15px;
+    font-weight: 700;
+  }
+  .btn.primary { color: #fff; background: var(--blue); }
+  .btn.secondary { color: var(--blue); background: rgba(0,122,255,0.1); }
+  .btn.apple { color: #fff; background: #000; }
+  .btn.ghost { color: var(--blue); background: transparent; padding: 8px; }
+  .sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 10px 16px 24px;
+    background: rgba(242,242,247,0.96);
+    border-top: 0.5px solid var(--line);
+    box-shadow: 0 -12px 30px rgba(0,0,0,0.14);
+  }
+  .sheet-handle {
+    width: 36px;
+    height: 5px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    background: #c7c7cc;
+  }
+  .choice-title {
+    margin: 0 0 10px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .prompt {
+    margin: 0 16px;
+    padding: 16px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #007aff 0%, #5856d6 100%);
+    color: #fff;
+  }
+  .prompt h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+  }
+  .prompt p {
+    margin: 0 0 14px;
+    font-size: 13px;
+    line-height: 1.4;
+    opacity: 0.92;
+  }
+  .prompt .small-button {
+    display: inline-block;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .notice {
+    margin: 0 16px 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--orange-soft);
+    color: #5f3500;
+  }
+  .notice .notice-title {
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .notice .notice-body {
+    margin-top: 3px;
+    font-size: 12px;
+    line-height: 1.35;
+  }
+  .notice-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+  }
+  .mini-btn {
+    padding: 7px 9px;
+    border-radius: 8px;
+    color: var(--blue);
+    background: #fff;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .input {
+    width: calc(100% - 32px);
+    margin: 0 16px;
+    padding: 12px 14px;
+    border: 0.5px solid var(--line);
+    border-radius: 10px;
+    background: var(--card);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+  }
+  .preview {
+    margin: 12px 16px;
+    padding: 18px;
+    border-radius: 14px;
+    background: var(--card);
+    text-align: center;
+  }
+  .preview-label {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.35px;
+    text-transform: uppercase;
+  }
+  .preview-title {
+    margin-top: 6px;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.25px;
+  }
+  .preview-meta {
+    margin-top: 6px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .preview-time {
+    display: inline-block;
+    margin-top: 12px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg);
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .footnote {
+    padding: 8px 16px 0;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.35;
+  }
+  .notes {
+    max-width: 920px;
+    margin-top: 34px;
+    color: #d4d4d8;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .notes h3 {
+    margin: 0 0 8px;
+    font-size: 13px;
+    color: #a1a1aa;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .notes ul { margin: 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>GetReady Group Plan POC Mockups</h1>
+    <p>
+      This is the narrow first implementation: one host, one invitee, reusable invite until event end,
+      status sharing with optional ETA, optional invitee prep schedule, and a lightweight helper when the host changes
+      the shared plan.
+    </p>
+  </header>
+
+  <main class="screens">
+    <section class="screen-col">
+      <h2>1. Home plus menu</h2>
+      <p class="caption">Same home list, but the plus button opens a clear choice between solo and shared creation.</p>
+      <div class="iphone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><div class="island"></div><span>100%</span></div>
+          <div class="nav"><span class="action">Settings</span><span class="title">GetReady</span><span class="action">+</span></div>
+          <div class="scroll">
+            <div class="large-title">Upcoming</div>
+            <div class="group">
+              <div class="row">
+                <div class="icon host">H</div>
+                <div class="stack">
+                  <div class="name">Sarah and Ben's Wedding <span class="badge host">Hosting</span></div>
+                  <div class="meta">Sat, May 16 at 3:00 PM · 1 invitee</div>
+                </div>
+                <div class="chev">&gt;</div>
+              </div>
+              <div class="row">
+                <div class="icon invited">G</div>
+                <div class="stack">
+                  <div class="name">Mike's Birthday Dinner <span class="badge invited">Invited</span></div>
+                  <div class="meta">Tomorrow at 7:00 PM · Hosted by Mike</div>
+                </div>
+                <div class="chev">&gt;</div>
+              </div>
+              <div class="row">
+                <div class="icon solo">S</div>
+                <div class="stack">
+                  <div class="name">Going Out Saturday</div>
+                  <div class="meta">Sat, May 23 at 8:00 PM</div>
+                </div>
+                <div class="chev">&gt;</div>
+              </div>
+            </div>
+          </div>
+          <div class="sheet">
+            <div class="sheet-handle"></div>
+            <div class="choice-title">Create</div>
+            <div class="group">
+              <div class="row">
+                <div class="icon solo">S</div>
+                <div class="stack">
+                  <div class="name">Personal event</div>
+                  <div class="meta">Use templates and AI to build your own timeline.</div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="icon host">H</div>
+                <div class="stack">
+                  <div class="name">Shared plan</div>
+                  <div class="meta">Create a host timeline and invite one person.</div>
+                </div>
+              </div>
+            </div>
+            <button class="btn ghost">Cancel</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-col">
+      <h2>2. Host detail</h2>
+      <p class="caption">Host owns the shared timeline. The invitee card shows ETA only when the invitee opts in.</p>
+      <div class="iphone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><div class="island"></div><span>100%</span></div>
+          <div class="nav"><span class="back">&lt; Home</span><span class="title"></span><span class="action">Share</span></div>
+          <div class="scroll">
+            <div class="large-title">Sarah and Ben's Wedding</div>
+            <div class="subtitle">Saturday, May 16 · You are hosting</div>
+
+            <div class="section">Shared timeline · Tap to edit</div>
+            <div class="group">
+              <div class="timeline-row">
+                <div class="time">2:00 PM</div>
+                <div class="stack">
+                  <div class="name">Bridal party arrives</div>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <div class="time">3:00 PM</div>
+                <div class="stack">
+                  <div class="name">Ceremony begins</div>
+                  <span class="anchor">Be here by</span>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <div class="time">4:00 PM</div>
+                <div class="stack">
+                  <div class="name">Photos and cocktails</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">Invitee</div>
+            <div class="group">
+              <div class="row">
+                <div class="avatar">SC</div>
+                <div class="stack">
+                  <div class="name">Sarah Chen</div>
+                  <span class="pill ontrack">On track</span>
+                  <div class="meta">Sharing status + ETA</div>
+                </div>
+                <div class="eta-block">
+                  <div class="eta-time">2:48 PM</div>
+                  <div class="eta-label">est. arrival</div>
+                </div>
+              </div>
+            </div>
+            <div class="btns">
+              <button class="btn secondary">Share invite link</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-col">
+      <h2>3. Invitee detail</h2>
+      <p class="caption">Read-only shared timeline, optional personal prep, and a two-option sharing control.</p>
+      <div class="iphone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><div class="island"></div><span>100%</span></div>
+          <div class="nav"><span class="back">&lt; Home</span><span class="title"></span><span class="action">More</span></div>
+          <div class="scroll">
+            <div class="large-title">Sarah and Ben's Wedding</div>
+            <div class="subtitle">Saturday, May 16 · Hosted by Ben</div>
+
+            <div class="section">Shared timeline · Read only</div>
+            <div class="group">
+              <div class="timeline-row">
+                <div class="time">2:00 PM</div>
+                <div class="stack"><div class="name">Bridal party arrives</div></div>
+              </div>
+              <div class="timeline-row">
+                <div class="time">3:00 PM</div>
+                <div class="stack">
+                  <div class="name">Ceremony begins</div>
+                  <span class="anchor">Be here by</span>
+                </div>
+              </div>
+              <div class="timeline-row">
+                <div class="time">4:00 PM</div>
+                <div class="stack"><div class="name">Photos and cocktails</div></div>
+              </div>
+            </div>
+
+            <div class="section">My prep schedule</div>
+            <div class="prompt">
+              <h3>Build a personal prep schedule</h3>
+              <p>Use the existing GetReady flow, anchored to the 3:00 PM ceremony time.</p>
+              <span class="small-button">Build my schedule</span>
+            </div>
+
+            <div class="section">Sharing</div>
+            <div class="group">
+              <div class="row">
+                <div class="stack">
+                  <div class="name">Status only</div>
+                  <div class="meta">Ben can see on track, running late, arrived, or not started.</div>
+                </div>
+                <span class="pill notstarted">Default</span>
+              </div>
+              <div class="row">
+                <div class="stack">
+                  <div class="name">Status + ETA</div>
+                  <div class="meta">Ben can also see your estimated arrival time. Your prep steps stay private.</div>
+                </div>
+                <span class="pill ontrack">Selected</span>
+              </div>
+            </div>
+            <div class="footnote">Full timeline sharing can come later. This POC keeps your prep steps private.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-col">
+      <h2>4. Invitee plan changed</h2>
+      <p class="caption">Host edits are surfaced as help. The invitee decides whether to update their own prep.</p>
+      <div class="iphone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><div class="island"></div><span>100%</span></div>
+          <div class="nav"><span class="back">&lt; Home</span><span class="title"></span><span class="action">More</span></div>
+          <div class="scroll">
+            <div class="large-title">Sarah and Ben's Wedding</div>
+            <div class="subtitle">Saturday, May 16 · Hosted by Ben</div>
+
+            <div class="notice">
+              <div class="notice-title">Plan changed</div>
+              <div class="notice-body">Ben changed the ceremony time from 3:00 PM to 3:15 PM. Your prep schedule has not been changed.</div>
+              <div class="notice-actions">
+                <span class="mini-btn">Review</span>
+                <span class="mini-btn">Update prep</span>
+              </div>
+            </div>
+
+            <div class="section">Shared timeline · Read only</div>
+            <div class="group">
+              <div class="timeline-row">
+                <div class="time">2:15 PM</div>
+                <div class="stack"><div class="name">Bridal party arrives</div></div>
+              </div>
+              <div class="timeline-row">
+                <div class="time">3:15 PM</div>
+                <div class="stack">
+                  <div class="name">Ceremony begins</div>
+                  <span class="anchor">Be here by</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="section">My prep schedule</div>
+            <div class="group">
+              <div class="row">
+                <div class="stack">
+                  <div class="name">Personal schedule still ends at 3:00 PM</div>
+                  <div class="meta">Open your prep schedule or update its arrival anchor.</div>
+                </div>
+              </div>
+            </div>
+            <div class="btns">
+              <button class="btn primary">Update prep anchor</button>
+              <button class="btn secondary">Keep my schedule</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen-col">
+      <h2>5. Accept invite</h2>
+      <p class="caption">One lightweight acceptance screen. Guest copy states the agreed 7-day retention rule.</p>
+      <div class="iphone">
+        <div class="screen">
+          <div class="status"><span>9:41</span><div class="island"></div><span>100%</span></div>
+          <div class="nav"><span></span><span class="title"></span><span class="action">Cancel</span></div>
+          <div class="scroll">
+            <div class="large-title">You are invited</div>
+            <div class="subtitle">Ben sent you a GetReady plan</div>
+
+            <div class="preview">
+              <div class="preview-label">Event</div>
+              <div class="preview-title">Sarah and Ben's Wedding</div>
+              <div class="preview-meta">Hosted by Ben Kaul</div>
+              <div class="preview-time">Sat, May 16 at 3:00 PM</div>
+            </div>
+
+            <div class="section">Your display name</div>
+            <input class="input" type="text" value="Sarah" aria-label="Display name">
+            <div class="footnote">This is what Ben sees next to your status.</div>
+
+            <div class="btns">
+              <button class="btn apple">Sign in with Apple</button>
+              <button class="btn secondary">Continue as guest</button>
+            </div>
+            <div class="footnote">
+              Signing in keeps shared plans across devices. Guest data is removed 7 days after the event ends.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="notes">
+    <h3>Implementation notes</h3>
+    <ul>
+      <li>This POC includes opt-in ETA sharing and intentionally hides full-timeline sharing. Full timeline remains north-star behavior.</li>
+      <li>The host card uses one invitee. The database can still use participant roles so N-person support is easier later.</li>
+      <li>Status-only labels should map internal <code>behind</code> to user-facing "Running late" where that reads better.</li>
+      <li>SwiftUI should use native controls and SF Symbols; the browser icons here are placeholders.</li>
+    </ul>
+  </section>
+</body>
+</html>

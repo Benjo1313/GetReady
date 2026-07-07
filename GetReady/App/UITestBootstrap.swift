@@ -49,6 +49,10 @@ enum UITestBootstrap {
 
     @MainActor
     private static func resetModelData(in modelContext: ModelContext) throws {
+        for sharedEvent in try modelContext.fetch(FetchDescriptor<SharedEvent>()) {
+            modelContext.delete(sharedEvent)
+        }
+
         for event in try modelContext.fetch(FetchDescriptor<Event>()) {
             modelContext.delete(event)
         }

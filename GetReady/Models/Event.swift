@@ -11,10 +11,12 @@ final class Event {
     var latitude: Double?
     var longitude: Double?
     var hasStarted: Bool
+    var sharedEventID: UUID?
     @Relationship(deleteRule: .cascade) var checkpoints: [Checkpoint]
 
     init(name: String, arrivalTime: Date, location: String? = nil,
-         latitude: Double? = nil, longitude: Double? = nil) {
+         latitude: Double? = nil, longitude: Double? = nil,
+         sharedEventID: UUID? = nil) {
         self.id = UUID()
         self.name = name
         self.arrivalTime = arrivalTime
@@ -23,6 +25,7 @@ final class Event {
         self.longitude = longitude
         self.createdAt = Date()
         self.hasStarted = false
+        self.sharedEventID = sharedEventID
         self.checkpoints = []
     }
 }

@@ -175,6 +175,55 @@ struct CreateEventViewModelTests {
         #expect(vm.currentStep == .details)
     }
 
+    @Test("shared prep configuration pre-fills event details and preserves shared name")
+    func sharedPrepConfigurationPrefillsDetails() {
+        let sharedEventID = UUID()
+        let arrivalTime = Date().addingTimeInterval(5400)
+        let vm = CreateEventViewModel(sharedPrep: SharedPrepConfiguration(
+            sharedEventID: sharedEventID,
+            eventName: "Invite Dinner prep",
+            arrivalTime: arrivalTime,
+            location: "North Star Cafe",
+            latitude: 41.0,
+            longitude: -87.0
+        ))
+
+        vm.selectTemplate(BuiltInTemplates.goingOut)
+
+        #expect(vm.sharedEventID == sharedEventID)
+        #expect(vm.eventName == "Invite Dinner prep")
+        #expect(vm.arrivalTime == arrivalTime)
+        #expect(vm.destination == "North Star Cafe")
+        #expect(vm.destinationLatitude == 41.0)
+        #expect(vm.destinationLongitude == -87.0)
+        #expect(vm.tasks.count == BuiltInTemplates.goingOut.tasks.count)
+    }
+
+    @Test("shared prep event stores sharedEventID")
+    func sharedPrepEventStoresSharedEventID() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+        let sharedEventID = UUID()
+
+        let vm = CreateEventViewModel(sharedPrep: SharedPrepConfiguration(
+            sharedEventID: sharedEventID,
+            eventName: "Invite Dinner prep",
+            arrivalTime: Date().addingTimeInterval(7200),
+            location: "North Star Cafe",
+            latitude: nil,
+            longitude: nil
+        ))
+        vm.tasks = [TaskDefinition(name: "Get dressed", defaultDurationMinutes: 10)]
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events.count == 1)
+        #expect(events[0].sharedEventID == sharedEventID)
+        #expect(events[0].location == "North Star Cafe")
+    }
+
     @Test("createEvent stores location on event when destination is set")
     func createEventStoresLocation() async throws {
         let container = try makeContainer()

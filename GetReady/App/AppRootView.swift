@@ -8,6 +8,7 @@ struct AppRootView: View {
 
     @State private var hasBootstrapped = false
     @State private var bootstrapError: String?
+    @State private var activeDeepLink: AppDeepLink?
 
     private let launchOptions = UITestLaunchOptions()
 
@@ -26,6 +27,16 @@ struct AppRootView: View {
                     .accessibilityIdentifier("app.bootstrapProgressView")
             }
         }
+        .onOpenURL { url in
+            guard AppFeatureFlags.groupPlansEnabled else { return }
+            activeDeepLink = AppDeepLink(url: url)
+        }
+        .sheet(item: $activeDeepLink) { deepLink in
+            switch deepLink {
+            case .groupInvite(let token):
+                InviteAcceptView(inviteToken: token)
+            }
+        }
         .task {
             guard !hasBootstrapped && bootstrapError == nil else { return }
 
@@ -36,6 +47,9 @@ struct AppRootView: View {
                     settingsStore: taskExpirationSettingsStore,
                     diagnosticsStore: alarmDiagnosticsStore
                 )
+                if AppFeatureFlags.groupPlansEnabled, let inviteURL = launchOptions.inviteURL {
+                    activeDeepLink = AppDeepLink(url: inviteURL)
+                }
                 hasBootstrapped = true
             } catch {
                 bootstrapError = error.localizedDescription

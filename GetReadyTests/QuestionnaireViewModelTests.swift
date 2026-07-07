@@ -6,16 +6,6 @@ import Foundation
 @Suite("QuestionnaireViewModel")
 struct QuestionnaireViewModelTests {
 
-    private func makeAIService(tasks: [(name: String, minutes: Int)]) -> AIService {
-        let mock = MockHTTPClient()
-        let innerEscaped = "{\"tasks\":[\(tasks.map { "{\"name\":\"\($0.name)\",\"minutes\":\($0.minutes)}" }.joined(separator: ","))]}"
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-        let json = "{\"choices\":[{\"message\":{\"content\":\"\(innerEscaped)\"}}]}"
-        mock.stubbedData = json.data(using: .utf8)!
-        return AIService(apiKey: "test", client: mock)
-    }
-
     @Test("loadQuestions populates questions for the given template")
     func loadQuestionsPopulates() {
         let vm = QuestionnaireViewModel()
@@ -72,18 +62,19 @@ struct QuestionnaireViewModelTests {
         #expect(vm.selectedAnswers[q.id] == q.options[1])
     }
 
-    @Test("buildTasks calls AIService and returns TaskDefinitions")
-    func buildTasksReturnsAIResult() async throws {
+    @Test("buildTasks runs the deterministic rule engine against current answers")
+    func buildTasksUsesRules() {
         let vm = QuestionnaireViewModel()
-        vm.loadQuestions(for: BuiltInTemplates.goingOut)
+        let template = BuiltInTemplates.goingOut
+        vm.loadQuestions(for: template)
+        // Pick the first option for every question — known-good defaults.
         for q in vm.questions { vm.select(option: q.options[0], for: q) }
 
-        let aiService = makeAIService(tasks: [("Shower", 20), ("Travel", 20)])
-        let tasks = try await vm.buildTasks(aiService: aiService, template: BuiltInTemplates.goingOut)
+        let tasks = vm.buildTasks(template: template)
+        let expected = QuestionnaireRules.adjustedTasks(template: template, answers: vm.answers)
 
-        #expect(tasks.count == 2)
-        #expect(tasks[0].name == "Shower")
-        #expect(tasks[1].name == "Travel")
+        #expect(tasks.map(\.name) == expected.map(\.name))
+        #expect(tasks.map(\.defaultDurationMinutes) == expected.map(\.defaultDurationMinutes))
     }
 
     @Test("answers returns QuestionAnswer for each answered question")
