@@ -1,0 +1,27 @@
+{
+  "name": "Get Ready Private Feed",
+  "identifier": "com.benkaul.getready.source",
+  "sourceURL": "https://raw.githubusercontent.com/Benjo1313/GetReady/main/source.json",
+  "subtitle": "Self-hosted SideStore OTA feed for Get Ready",
+  "apps": [
+    {
+      "name": "Get Ready",
+      "bundleIdentifier": "com.benkaul.GetReady",
+      "developerName": "Ben Kaul",
+      "subtitle": "Personal routines and countdown schedules",
+      "localizedDescription": "Build and run personal Get Ready timelines with native alarms and schedule buffers.",
+      "versions": [
+        {
+          "version": "1.0",
+          "buildVersion": "1",
+          "date": "2026-12-08",
+          "localizedDescription": "Initial SideStore build for Get Ready.",
+          "downloadURL": "https://github.com/Benjo1313/GetReady/releases/download/v1.0-b1/GetReady-1.0-b1.ipa",
+          "size": 3327464,
+          "minOSVersion": "17.0"
+        }
+      ]
+    }
+  ],
+  "news": []
+}

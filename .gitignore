@@ -19,3 +19,9 @@ docs/superpowers/
 
 # macOS
 .DS_Store
+
+# SideStore / IPA build artifacts
+build/
+dist/
+Payload/
+*.ipa
