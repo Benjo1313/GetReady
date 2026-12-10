@@ -64,6 +64,13 @@ struct UnavailableNativeAlarmService: NativeAlarmScheduling {
 struct NativeAlarmRequest: Sendable, Equatable {
     let id: UUID
     let fireDate: Date
+    let title: String
+
+    init(id: UUID, fireDate: Date, title: String = "GetReady") {
+        self.id = id
+        self.fireDate = fireDate
+        self.title = title
+    }
 }
 
 protocol NativeAlarmClient: Sendable {
@@ -151,9 +158,12 @@ actor SystemNativeAlarmService: NativeAlarmScheduling {
                 authorizationState: status.authorizationState
             )
         )
+        let trimmedName = plan.checkpointName.trimmingCharacters(in: .whitespacesAndNewlines)
+        let alarmTitle = trimmedName.isEmpty ? "GetReady" : "\(trimmedName) — Time's up"
         let request = NativeAlarmRequest(
             id: Self.alarmID(for: plan.identifier),
-            fireDate: plan.fireDate
+            fireDate: plan.fireDate,
+            title: alarmTitle
         )
         logger.log("Scheduling native alarm for \(plan.identifier, privacy: .public) at \(plan.fireDate.formatted(date: .omitted, time: .complete), privacy: .public)")
         do {
@@ -220,7 +230,7 @@ private actor AlarmKitNativeAlarmClient: NativeAlarmClient {
             throw NativeAlarmError.unauthorized
         }
 
-        let title = LocalizedStringResource("GetReady")
+        let title = LocalizedStringResource(stringLiteral: request.title)
         let alert: AlarmPresentation.Alert
         if #available(iOS 26.1, *) {
             alert = AlarmPresentation.Alert(title: title)

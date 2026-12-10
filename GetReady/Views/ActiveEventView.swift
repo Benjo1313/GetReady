@@ -1,5 +1,7 @@
 import SwiftUI
 import UIKit
+import MapKit
+import CoreLocation
 
 struct ActiveEventView: View {
     let event: Event
@@ -27,22 +29,32 @@ struct ActiveEventView: View {
     }
 
     var body: some View {
-        List {
-            if !liveActivityStarted && !vm.isComplete {
-                startEarlySection
+        ZStack {
+            GetReadyScreenBackground()
+
+            ScrollView {
+                LazyVStack(alignment: .leading, spacing: GetReadyTheme.Spacing.xl) {
+                    eventSummary
+
+                    if vm.isComplete {
+                        completeSection
+                    } else {
+                        currentCheckpointCard
+                        recoveryCard(CheckpointProgress.recoverySuggestion(
+                            for: vm.sortedCheckpoints,
+                            at: now,
+                            deadline: event.arrivalTime
+                        ))
+                    }
+
+                    checkpointsSection
+                }
+                .padding(.horizontal, GetReadyTheme.Spacing.lg)
+                .padding(.bottom, GetReadyTheme.Spacing.xxl)
             }
-            if vm.isComplete {
-                completeSection
-            } else {
-                recoverySection(CheckpointProgress.recoverySuggestion(
-                    for: vm.sortedCheckpoints,
-                    at: now,
-                    deadline: event.arrivalTime
-                ))
-                inProgressSection
-            }
-            checkpointsSection
         }
+        .foregroundStyle(GetReadyTheme.textPrimary)
+        .tint(GetReadyTheme.berry)
         .animation(.easeInOut(duration: 0.3), value: vm.isComplete)
         .animation(.easeInOut(duration: 0.3), value: liveActivityStarted)
         .navigationTitle(event.name)
@@ -93,173 +105,279 @@ struct ActiveEventView: View {
         }
     }
 
-    // MARK: - Start Early
+    private var currentRecoverySuggestion: CheckpointProgress.RecoverySuggestion {
+        CheckpointProgress.recoverySuggestion(
+            for: vm.sortedCheckpoints,
+            at: now,
+            deadline: event.arrivalTime
+        )
+    }
 
-    private var startEarlySection: some View {
-        Section {
-            VStack(spacing: 8) {
-                if let first = vm.sortedCheckpoints.first {
-                    Text("Your schedule starts at \(first.startTime.formatted(date: .omitted, time: .shortened))")
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-                Button("Start Early") {
-                    Task {
-                        await startLiveActivity()
+    private var eventSummary: some View {
+        let suggestion = currentRecoverySuggestion
+        return VStack(alignment: .leading, spacing: GetReadyTheme.Spacing.sm) {
+            HStack(alignment: .top, spacing: GetReadyTheme.Spacing.md) {
+                VStack(alignment: .leading, spacing: GetReadyTheme.Spacing.xs) {
+                    Text(arrivalHeaderLabel)
+                        .font(.caption.weight(.bold))
+                        .tracking(1)
+                        .foregroundStyle(GetReadyTheme.textSecondary)
+                    Text(event.arrivalTime.formatted(date: .omitted, time: .shortened))
+                        .font(.title.bold())
+                    if let location = event.location {
+                        Label(location, systemImage: "mappin.and.ellipse")
+                            .font(.subheadline)
+                            .foregroundStyle(GetReadyTheme.textSecondary)
+                            .lineLimit(1)
+                    }
+                    if let travelSummary = event.travelSummary {
+                        Label(travelSummary, systemImage: travelModeIcon)
+                            .font(.caption.weight(.semibold))
+                            .foregroundStyle(GetReadyTheme.berry)
+                            .lineLimit(2)
                     }
                 }
-                .font(.subheadline.weight(.medium))
+                Spacer()
+                GetReadyStatusPill(
+                    label: vm.isComplete ? "READY" : suggestion.shortPillLabel,
+                    color: vm.isComplete ? GetReadyTheme.mintDeep : suggestion.statusColor,
+                    systemImage: vm.isComplete ? "checkmark" : nil
+                )
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 4)
+
+            if event.location != nil || (event.latitude != nil && event.longitude != nil) {
+                Button {
+                    openDirectionsInMaps()
+                } label: {
+                    Label("Open directions in Maps", systemImage: "map.fill")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(GetReadyTheme.cobalt)
+                        .padding(.horizontal, GetReadyTheme.Spacing.md)
+                        .padding(.vertical, 7)
+                        .background(GetReadyTheme.cobalt.opacity(0.12), in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
         }
     }
 
-    // MARK: - In Progress
+    private var arrivalHeaderLabel: String {
+        let calendar = Calendar.current
+        if calendar.isDateInToday(event.arrivalTime) {
+            return "ARRIVE BY"
+        } else if calendar.isDateInTomorrow(event.arrivalTime) {
+            return "TOMORROW · ARRIVE BY"
+        } else {
+            let day = event.arrivalTime.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day())
+            return "\(day.uppercased()) · ARRIVE BY"
+        }
+    }
 
-    private var inProgressSection: some View {
-        Section {
-            if let next = vm.nextCheckpoint {
-                let effectiveStart = vm.effectiveStartTime(for: next)
-                let hasStarted = effectiveStart <= now
+    private var travelModeIcon: String {
+        switch event.travelModeRaw {
+        case "transit": "tram.fill"
+        case "walking": "figure.walk"
+        default: "car.fill"
+        }
+    }
 
-                VStack(alignment: .leading, spacing: 12) {
-                    Text(next.name)
-                        .font(.title3.weight(.semibold))
+    private func openDirectionsInMaps() {
+        let launchMode: String
+        let dirFlag: String
+        switch event.travelModeRaw {
+        case "transit":
+            launchMode = MKLaunchOptionsDirectionsModeTransit
+            dirFlag = "r"
+        case "walking":
+            launchMode = MKLaunchOptionsDirectionsModeWalking
+            dirFlag = "w"
+        default:
+            launchMode = MKLaunchOptionsDirectionsModeDriving
+            dirFlag = "d"
+        }
+
+        if let lat = event.latitude, let lon = event.longitude {
+            let coordinate = CLLocationCoordinate2D(latitude: lat, longitude: lon)
+            let item = MKMapItem(placemark: MKPlacemark(coordinate: coordinate))
+            item.name = event.location ?? event.name
+            item.openInMaps(launchOptions: [MKLaunchOptionsDirectionsModeKey: launchMode])
+            return
+        }
+
+        if let location = event.location,
+           let encoded = location.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+           let url = URL(string: "http://maps.apple.com/?daddr=\(encoded)&dirflg=\(dirFlag)") {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    @ViewBuilder
+    private var currentCheckpointCard: some View {
+        if let next = vm.nextCheckpoint {
+            let effectiveStart = vm.effectiveStartTime(for: next)
+            let hasStarted = effectiveStart <= now
+            let fraction = hasStarted
+                ? CheckpointProgress.fraction(for: next, effectiveStart: effectiveStart, at: now)
+                : 0
+
+            GetReadyCard {
+                VStack(spacing: GetReadyTheme.Spacing.lg) {
+                    HStack {
+                        VStack(alignment: .leading, spacing: GetReadyTheme.Spacing.xs) {
+                            Text(hasStarted ? "IN PROGRESS" : "STARTS NEXT")
+                                .font(.caption.weight(.bold))
+                                .tracking(1.1)
+                                .foregroundStyle(hasStarted ? GetReadyTheme.mintDeep : GetReadyTheme.orange)
+                            Text(next.name)
+                                .font(.title2.bold())
+                        }
+                        Spacer()
+                        countdownRing(
+                            fraction: fraction,
+                            label: hasStarted
+                                ? CheckpointProgress.remaining(for: next, at: now)
+                                : effectiveStart.formatted(date: .omitted, time: .shortened)
+                        )
+                    }
+
+                    GetReadySegmentedProgress(fraction: fraction)
 
                     if hasStarted {
-                        let fraction = CheckpointProgress.fraction(for: next, effectiveStart: effectiveStart, at: now)
-                        let remaining = CheckpointProgress.remaining(for: next, at: now)
-                        let dueTime = CheckpointProgress.dueTime(for: next)
-
-                        HStack(spacing: 8) {
-                            Text("Started \(effectiveStart.formatted(date: .omitted, time: .shortened))")
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                            Label("Running", systemImage: "circle.fill")
-                                .foregroundStyle(.green)
-                        }
-                        .font(.subheadline)
-
-                        GeometryReader { geometry in
-                            ZStack(alignment: .leading) {
-                                Capsule()
-                                    .fill(Color(.systemGray5))
-                                Capsule()
-                                    .fill(Color.green)
-                                    .frame(width: geometry.size.width * fraction)
-                            }
-                        }
-                        .frame(height: 6)
-
-                        HStack {
-                            Text(remaining)
-                                .foregroundStyle(.secondary)
-                            Spacer()
-                            Text(dueTime)
-                                .foregroundStyle(.orange)
-                        }
-                        .font(.subheadline)
-
-                        Button("Done — move to next") {
+                        Button("Done — next task") {
                             Task {
-                                await vm.completeCurrentTask(alarmService: alarmService, manager: liveActivityManager)
+                                await vm.completeCurrentTask(
+                                    alarmService: alarmService,
+                                    expirationScheduler: taskExpirationScheduler,
+                                    manager: liveActivityManager
+                                )
                                 await syncSharedParticipantStateIfNeeded(at: Date(), force: true)
                             }
                             UIImpactFeedbackGenerator(style: .medium).impactOccurred()
                         }
-                        .foregroundStyle(.blue)
+                        .buttonStyle(GetReadyPrimaryButtonStyle())
                     } else {
                         HStack {
-                            Label(effectiveStart.formatted(date: .omitted, time: .shortened), systemImage: "clock")
+                            Label("Starts at \(effectiveStart.formatted(date: .omitted, time: .shortened))", systemImage: "clock")
+                                .font(.subheadline.weight(.semibold))
                             Spacer()
-                            Text(effectiveStart, style: .relative)
-                                .foregroundStyle(.secondary)
+                            if !liveActivityStarted {
+                                Button("Start early") {
+                                    Task { await startLiveActivity() }
+                                }
+                                .font(.subheadline.weight(.bold))
+                                .foregroundStyle(GetReadyTheme.berry)
+                            }
                         }
-                        .font(.subheadline)
                     }
                 }
-                .padding(.vertical, 4)
             }
-        } header: {
-            if let next = vm.nextCheckpoint {
-                let effectiveStart = vm.effectiveStartTime(for: next)
-                let hasStarted = effectiveStart <= now
-
-                Text(hasStarted ? "In Progress" : "Next up")
-                    .foregroundStyle(hasStarted ? .green : .secondary)
-            }
+            .accessibilityIdentifier("activeEvent.currentCard")
         }
     }
 
-    // MARK: - Complete Banner
+    private func countdownRing(fraction: Double, label: String) -> some View {
+        ZStack {
+            Circle()
+                .stroke(GetReadyTheme.border, lineWidth: 8)
+            Circle()
+                .trim(from: 0, to: max(0.02, fraction))
+                .stroke(
+                    AngularGradient(
+                        colors: [GetReadyTheme.coral, GetReadyTheme.orange, GetReadyTheme.mint],
+                        center: .center
+                    ),
+                    style: StrokeStyle(lineWidth: 8, lineCap: .round)
+                )
+                .rotationEffect(.degrees(-90))
+            Text(label)
+                .font(.caption.weight(.bold))
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.7)
+                .padding(8)
+        }
+        .frame(width: 88, height: 88)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Time remaining")
+        .accessibilityValue(label)
+    }
 
     private var completeSection: some View {
-        Section {
-            Label("All done — enjoy your event!", systemImage: "checkmark.seal.fill")
-                .foregroundStyle(.green)
-                .font(.subheadline.weight(.medium))
+        GetReadyCard {
+            VStack(spacing: GetReadyTheme.Spacing.md) {
+                GetReadyIconTile(systemName: "checkmark", color: GetReadyTheme.mintDeep, size: 64)
+                Text("You're ready")
+                    .font(.title.bold())
+                Text("All done — enjoy your event!")
+                    .foregroundStyle(GetReadyTheme.textSecondary)
+            }
+            .frame(maxWidth: .infinity)
         }
         .transition(.opacity.combined(with: .scale))
     }
 
-    private func recoverySection(_ suggestion: CheckpointProgress.RecoverySuggestion) -> some View {
-        Section("Recovery") {
+    private func recoveryCard(_ suggestion: CheckpointProgress.RecoverySuggestion) -> some View {
+        GetReadyCard {
             VStack(alignment: .leading, spacing: 10) {
-                Label(suggestion.statusLabel, systemImage: suggestion.statusImage)
-                    .foregroundStyle(suggestion.statusColor)
-                    .font(.subheadline.weight(.semibold))
+                HStack {
+                    Label(suggestion.statusLabel, systemImage: suggestion.statusImage)
+                        .foregroundStyle(suggestion.statusColor)
+                        .font(.subheadline.weight(.bold))
+                    Spacer()
+                    Text(suggestion.estimatedArrival.formatted(date: .omitted, time: .shortened))
+                        .font(.subheadline.weight(.semibold))
+                }
 
                 Text(suggestion.message)
                     .font(.subheadline)
-
-                HStack {
-                    Label("Estimated arrival", systemImage: "clock")
-                    Spacer()
-                    Text(suggestion.estimatedArrival.formatted(date: .omitted, time: .shortened))
-                        .foregroundStyle(.secondary)
-                }
-                .font(.subheadline)
+                    .foregroundStyle(GetReadyTheme.textSecondary)
 
                 if !suggestion.skippedTasks.isEmpty {
                     ForEach(suggestion.skippedTasks, id: \.self) { task in
-                        Label("Skip", systemImage: "xmark.circle")
-                            .foregroundStyle(.orange)
-                        Text(task)
-                            .foregroundStyle(.primary)
+                        Label("Skip \(task)", systemImage: "xmark.circle.fill")
+                            .foregroundStyle(GetReadyTheme.orange)
                     }
                 }
 
                 if !suggestion.keepTasks.isEmpty {
                     ForEach(suggestion.keepTasks, id: \.self) { task in
-                        Label("Keep", systemImage: "checkmark.circle")
-                            .foregroundStyle(.green)
-                        Text(task)
-                            .foregroundStyle(.primary)
+                        Label("Keep \(task)", systemImage: "checkmark.circle.fill")
+                            .foregroundStyle(GetReadyTheme.mintDeep)
                     }
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    // MARK: - Checkpoint List
-
     private var checkpointsSection: some View {
         let activeID = vm.activeCheckpoint(at: now)?.id
-        return Section("All tasks") {
-            ForEach(vm.sortedCheckpoints) { checkpoint in
-                let effectiveStart = vm.effectiveStartTime(for: checkpoint)
-                CheckpointRow(
-                    checkpoint: checkpoint,
-                    isActive: activeID == checkpoint.id,
-                    effectiveStart: effectiveStart
-                ) {
-                    Task {
-                        await vm.toggleAndUpdate(checkpoint, manager: liveActivityManager)
-                        await syncSharedParticipantStateIfNeeded(at: Date(), force: true)
+        return VStack(alignment: .leading, spacing: GetReadyTheme.Spacing.md) {
+            GetReadySectionHeader(
+                title: "Up next",
+                subtitle: "Tap any task to update its completion."
+            )
+
+            GetReadyCard(padding: GetReadyTheme.Spacing.md) {
+                VStack(spacing: 0) {
+                    ForEach(Array(vm.sortedCheckpoints.enumerated()), id: \.element.id) { index, checkpoint in
+                        let effectiveStart = vm.effectiveStartTime(for: checkpoint)
+                        CheckpointRow(
+                            checkpoint: checkpoint,
+                            isActive: activeID == checkpoint.id,
+                            effectiveStart: effectiveStart,
+                            showsConnector: index < vm.sortedCheckpoints.count - 1
+                        ) {
+                            Task {
+                                let wasCompleted = checkpoint.isCompleted
+                                await vm.toggleAndUpdate(checkpoint, manager: liveActivityManager)
+                                if !wasCompleted && checkpoint.isCompleted {
+                                    await alarmService.cancelAlarm(forEventId: event.id, checkpointIndex: index)
+                                    await taskExpirationScheduler.cancelAlerts(forEventId: event.id, checkpointIndex: index)
+                                }
+                                await syncSharedParticipantStateIfNeeded(at: Date(), force: true)
+                            }
+                            UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                        }
                     }
-                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
                 }
             }
         }
@@ -348,13 +466,22 @@ private extension CheckpointProgress.RecoverySuggestion {
     var statusColor: Color {
         switch status {
         case .onTrack:
-            return .green
+            return GetReadyTheme.mintDeep
         case .slightlyBehind:
-            return .orange
+            return GetReadyTheme.orange
         case .behind:
-            return .orange
+            return GetReadyTheme.coral
         case .tooLate:
-            return .red
+            return GetReadyTheme.destructive
+        }
+    }
+
+    var shortPillLabel: String {
+        switch status {
+        case .onTrack: "ON TRACK"
+        case .slightlyBehind: "CATCH UP"
+        case .behind: "BEHIND"
+        case .tooLate: "RESET PLAN"
         }
     }
 }
@@ -365,32 +492,44 @@ private struct CheckpointRow: View {
     let checkpoint: Checkpoint
     let isActive: Bool
     let effectiveStart: Date
+    let showsConnector: Bool
     let onToggle: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: onToggle) {
-            HStack(spacing: 12) {
-                icon
-                    .font(.title3)
-                    .symbolEffect(.bounce, value: checkpoint.isCompleted)
-                    .animation(.spring(response: 0.35, dampingFraction: 0.6), value: checkpoint.isCompleted)
+            HStack(alignment: .top, spacing: GetReadyTheme.Spacing.md) {
+                VStack(spacing: 0) {
+                    icon
+                        .font(.title2)
+                        .symbolEffect(.bounce, value: reduceMotion ? false : checkpoint.isCompleted)
+                    if showsConnector {
+                        Rectangle()
+                            .fill(checkpoint.isCompleted ? GetReadyTheme.mintDeep : GetReadyTheme.border)
+                            .frame(width: 2, height: 28)
+                    }
+                }
 
-                VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: GetReadyTheme.Spacing.xs) {
                     Text(checkpoint.name)
+                        .font(.headline)
                         .strikethrough(checkpoint.isCompleted)
-                        .foregroundStyle(checkpoint.isCompleted ? .secondary : .primary)
+                        .foregroundStyle(checkpoint.isCompleted ? GetReadyTheme.textSecondary : GetReadyTheme.textPrimary)
                     Text(CheckpointProgress.timeRange(for: checkpoint, effectiveStart: effectiveStart))
                         .font(.caption)
-                        .foregroundStyle(isActive ? .green : .secondary)
+                        .foregroundStyle(isActive ? GetReadyTheme.coral : GetReadyTheme.textSecondary)
                 }
 
                 Spacer()
+                if isActive {
+                    GetReadyStatusPill(label: "NOW", color: GetReadyTheme.coral)
+                }
             }
-            .padding(.vertical, 6)
-            .padding(.horizontal, 8)
+            .padding(.vertical, GetReadyTheme.Spacing.sm)
+            .padding(.horizontal, GetReadyTheme.Spacing.sm)
             .background(
-                RoundedRectangle(cornerRadius: 10, style: .continuous)
-                    .fill(isActive ? Color.green.opacity(0.10) : Color.clear)
+                RoundedRectangle(cornerRadius: GetReadyTheme.Radius.small, style: .continuous)
+                    .fill(isActive ? GetReadyTheme.coral.opacity(0.1) : Color.clear)
             )
         }
         .buttonStyle(.plain)
@@ -400,13 +539,13 @@ private struct CheckpointRow: View {
         Group {
             if checkpoint.isCompleted {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GetReadyTheme.mintDeep)
             } else if isActive {
                 Image(systemName: "circle.fill")
-                    .foregroundStyle(.green)
+                    .foregroundStyle(GetReadyTheme.coral)
             } else {
                 Image(systemName: "circle")
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(GetReadyTheme.textSecondary)
             }
         }
     }

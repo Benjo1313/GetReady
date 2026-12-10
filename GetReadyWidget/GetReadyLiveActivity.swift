@@ -5,123 +5,167 @@ import WidgetKit
 struct GetReadyLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: GetReadyAttributes.self) { context in
-            // MARK: - Lock Screen
             LockScreenView(context: context)
+                .activityBackgroundTint(GetReadyTheme.surface)
+                .activitySystemActionForegroundColor(GetReadyTheme.berry)
         } dynamicIsland: { context in
             DynamicIsland {
-                // MARK: - Expanded
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Now")
-                            .font(.caption2)
-                            .textCase(.uppercase)
-                            .foregroundStyle(.secondary)
-                        Text(context.state.currentCheckpointName)
-                            .font(.headline)
-                            .lineLimit(1)
-                        Text("\(context.state.currentCheckpointDurationMinutes) min")
-                            .font(.caption)
-                            .foregroundStyle(.cyan)
+                    HStack(spacing: 8) {
+                        LiveActivityIcon(size: 34)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("NOW")
+                                .font(.caption2.bold())
+                                .foregroundStyle(GetReadyTheme.orange)
+                            Text(context.state.currentCheckpointName)
+                                .font(.headline)
+                                .lineLimit(1)
+                        }
                     }
                 }
+
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(context.state.currentCheckpointStart, style: .timer)
-                            .font(.title.weight(.bold))
-                            .foregroundStyle(.cyan)
-                            .monospacedDigit()
-                    }
+                    checkpointTimer(context: context)
+                        .font(.title2.bold())
+                        .foregroundStyle(GetReadyTheme.mint)
+                        .monospacedDigit()
                 }
+
                 DynamicIslandExpandedRegion(.bottom) {
                     VStack(spacing: 8) {
                         CheckpointProgressBar(
                             start: context.state.currentCheckpointStart,
                             durationMinutes: context.state.currentCheckpointDurationMinutes
                         )
-                        HStack {
+
+                        HStack(spacing: 8) {
                             if let next = context.state.nextCheckpointName {
-                                Text("Next: \(next)")
-                                    .font(.caption)
-                                    .foregroundStyle(.secondary)
+                                Label("Next: \(next)", systemImage: "arrow.right.circle.fill")
+                                    .lineLimit(1)
                             }
                             Spacer()
                             Text("Arrive by \(context.attributes.arrivalTime.formatted(date: .omitted, time: .shortened))")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
                         }
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
                     }
                 }
             } compactLeading: {
-                // MARK: - Compact Leading
-                HStack(spacing: 4) {
+                HStack(spacing: 5) {
                     Circle()
-                        .fill(.cyan)
+                        .fill(GetReadyTheme.mint)
                         .frame(width: 8, height: 8)
                     Text(context.state.currentCheckpointName)
-                        .font(.caption.weight(.medium))
+                        .font(.caption.weight(.semibold))
                         .lineLimit(1)
                 }
             } compactTrailing: {
-                // MARK: - Compact Trailing
-                Text(context.state.currentCheckpointStart, style: .timer)
-                    .font(.caption.weight(.semibold))
-                    .foregroundStyle(.cyan)
+                checkpointTimer(context: context)
+                    .font(.caption.bold())
+                    .foregroundStyle(GetReadyTheme.mint)
                     .monospacedDigit()
             } minimal: {
-                Image(systemName: "clock")
-                    .foregroundStyle(.cyan)
+                Image(systemName: "clock.arrow.2.circlepath")
+                    .foregroundStyle(GetReadyTheme.mint)
+                    .accessibilityLabel("GetReady timer")
             }
+            .keylineTint(GetReadyTheme.berry)
         }
+    }
+
+    private func checkpointTimer(
+        context: ActivityViewContext<GetReadyAttributes>
+    ) -> Text {
+        let end = context.state.currentCheckpointStart.addingTimeInterval(
+            TimeInterval(context.state.currentCheckpointDurationMinutes * 60)
+        )
+        return Text(
+            timerInterval: context.state.currentCheckpointStart...end,
+            countsDown: true
+        )
     }
 }
 
-// MARK: - Lock Screen View
-
 private struct LockScreenView: View {
     let context: ActivityViewContext<GetReadyAttributes>
+
+    private var endDate: Date {
+        context.state.currentCheckpointStart.addingTimeInterval(
+            TimeInterval(context.state.currentCheckpointDurationMinutes * 60)
+        )
+    }
 
     var body: some View {
         VStack(spacing: 12) {
             HStack {
                 Text("GetReady · \(context.attributes.eventName)")
-                    .font(.caption.weight(.medium))
-                    .foregroundStyle(.secondary)
+                    .font(.caption.weight(.bold))
                     .lineLimit(1)
                 Spacer()
                 Text("Arrive \(context.attributes.arrivalTime.formatted(date: .omitted, time: .shortened))")
                     .font(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(GetReadyTheme.coralDeep)
             }
 
-            HStack {
-                VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 12) {
+                LiveActivityIcon(size: 44)
+
+                VStack(alignment: .leading, spacing: 3) {
                     Text(context.state.currentCheckpointName)
-                        .font(.title3.weight(.semibold))
-                    HStack(spacing: 4) {
-                        Text(context.state.currentCheckpointStart.formatted(date: .omitted, time: .shortened))
-                        Text("·")
-                        Text("\(context.state.currentCheckpointDurationMinutes) min")
-                    }
+                        .font(.title3.bold())
+                    Text(
+                        "\(context.state.currentCheckpointStart.formatted(date: .omitted, time: .shortened)) · \(context.state.currentCheckpointDurationMinutes) min"
+                    )
                     .font(.subheadline)
-                    .foregroundStyle(.cyan)
+                    .foregroundStyle(GetReadyTheme.textSecondary)
                 }
+
                 Spacer()
-                Text(context.state.currentCheckpointStart, style: .timer)
-                    .font(.title.weight(.bold))
-                    .foregroundStyle(.cyan)
-                    .monospacedDigit()
+
+                Text(
+                    timerInterval: context.state.currentCheckpointStart...endDate,
+                    countsDown: true
+                )
+                .font(.title.bold())
+                .foregroundStyle(GetReadyTheme.mintDeep)
+                .monospacedDigit()
             }
 
             CheckpointProgressBar(
                 start: context.state.currentCheckpointStart,
                 durationMinutes: context.state.currentCheckpointDurationMinutes
             )
+
+            if let next = context.state.nextCheckpointName {
+                HStack {
+                    Label("Next: \(next)", systemImage: "arrow.right.circle.fill")
+                    Spacer()
+                }
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(GetReadyTheme.textSecondary)
+            }
         }
-        .padding()
+        .foregroundStyle(GetReadyTheme.textPrimary)
+        .padding(16)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(
+            "GetReady, \(context.attributes.eventName). Current task \(context.state.currentCheckpointName). Arrive by \(context.attributes.arrivalTime.formatted(date: .omitted, time: .shortened))."
+        )
     }
 }
 
-// MARK: - Progress Bar
+private struct LiveActivityIcon: View {
+    let size: CGFloat
+
+    var body: some View {
+        Image(systemName: "clock.arrow.2.circlepath")
+            .font(.system(size: size * 0.48, weight: .bold))
+            .foregroundStyle(GetReadyTheme.berry)
+            .frame(width: size, height: size)
+            .background(GetReadyTheme.apricot.opacity(0.28), in: Circle())
+            .accessibilityHidden(true)
+    }
+}
 
 private struct CheckpointProgressBar: View {
     let start: Date
@@ -131,24 +175,11 @@ private struct CheckpointProgressBar: View {
         start.addingTimeInterval(TimeInterval(durationMinutes * 60))
     }
 
-    private var progress: Double {
-        let total = endDate.timeIntervalSince(start)
-        guard total > 0 else { return 1.0 }
-        let elapsed = Date().timeIntervalSince(start)
-        return min(max(elapsed / total, 0), 1)
-    }
-
     var body: some View {
-        GeometryReader { geometry in
-            ZStack(alignment: .leading) {
-                Capsule()
-                    .fill(Color.gray.opacity(0.3))
-                    .frame(height: 4)
-                Capsule()
-                    .fill(Color.cyan)
-                    .frame(width: geometry.size.width * progress, height: 4)
-            }
-        }
-        .frame(height: 4)
+        ProgressView(timerInterval: start...endDate, countsDown: false)
+            .progressViewStyle(.linear)
+            .tint(GetReadyTheme.mintDeep)
+            .background(GetReadyTheme.coral.opacity(0.16), in: Capsule())
+            .accessibilityLabel("Current task progress")
     }
 }

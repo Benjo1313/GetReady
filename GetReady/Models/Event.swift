@@ -13,12 +13,16 @@ final class Event {
     var hasStarted: Bool
     var sharedEventID: UUID?
     var bufferMinutes: Int = 0
+    var travelSummary: String? = nil
+    var travelModeRaw: String? = nil
     @Relationship(deleteRule: .cascade) var checkpoints: [Checkpoint]
 
     init(name: String, arrivalTime: Date, location: String? = nil,
          latitude: Double? = nil, longitude: Double? = nil,
          sharedEventID: UUID? = nil,
-         bufferMinutes: Int = 0) {
+         bufferMinutes: Int = 0,
+         travelSummary: String? = nil,
+         travelModeRaw: String? = nil) {
         self.id = UUID()
         self.name = name
         self.arrivalTime = arrivalTime
@@ -29,6 +33,8 @@ final class Event {
         self.hasStarted = false
         self.sharedEventID = sharedEventID
         self.bufferMinutes = max(0, bufferMinutes)
+        self.travelSummary = travelSummary
+        self.travelModeRaw = travelModeRaw
         self.checkpoints = []
     }
 }

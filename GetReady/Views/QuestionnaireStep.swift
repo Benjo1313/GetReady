@@ -7,19 +7,41 @@ struct QuestionnaireStep: View {
     let onBuild: () async -> Void
 
     var body: some View {
-        List {
-            ForEach(vm.questions) { question in
-                Section(question.text) {
-                    ForEach(question.options) { option in
-                        OptionChip(
-                            label: option.label,
-                            isSelected: vm.selectedAnswers[question.id]?.id == option.id
-                        ) {
-                            vm.select(option: option, for: question)
+        ScrollView {
+            VStack(alignment: .leading, spacing: GetReadyTheme.Spacing.xl) {
+                GetReadyProgressHeader(step: 3, total: 4)
+                    .frame(maxWidth: .infinity)
+
+                Text("A few quick details")
+                    .font(.largeTitle.bold())
+
+                ForEach(vm.questions) { question in
+                    GetReadyCard {
+                        VStack(alignment: .leading, spacing: GetReadyTheme.Spacing.md) {
+                            Text(question.text)
+                                .font(.headline)
+
+                            LazyVGrid(
+                                columns: [
+                                    GridItem(.adaptive(minimum: 130), spacing: GetReadyTheme.Spacing.sm),
+                                ],
+                                spacing: GetReadyTheme.Spacing.sm
+                            ) {
+                                ForEach(question.options) { option in
+                                    OptionChip(
+                                        label: option.label,
+                                        isSelected: vm.selectedAnswers[question.id]?.id == option.id
+                                    ) {
+                                        vm.select(option: option, for: question)
+                                    }
+                                }
+                            }
                         }
                     }
                 }
             }
+            .padding(.horizontal, GetReadyTheme.Spacing.lg)
+            .padding(.bottom, 96)
         }
         .safeAreaInset(edge: .bottom) {
             Button {
@@ -32,11 +54,13 @@ struct QuestionnaireStep: View {
                         Text("Build My Schedule")
                     }
                 }
-                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(.borderedProminent)
-            .padding()
+            .buttonStyle(GetReadyPrimaryButtonStyle())
+            .padding(.horizontal, GetReadyTheme.Spacing.lg)
+            .padding(.vertical, GetReadyTheme.Spacing.sm)
+            .background(.ultraThinMaterial)
             .disabled(!vm.allAnswered || isLoading)
+            .accessibilityValue("\(vm.selectedAnswers.count) of \(vm.questions.count) answered")
         }
     }
 }
@@ -56,24 +80,8 @@ private struct OptionChip: View {
             }
             feedbackGenerator.selectionChanged()
         } label: {
-            HStack {
-                Text(label)
-                    .foregroundStyle(isSelected ? .white : .primary)
-                Spacer()
-                if isSelected {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.white)
-                        .fontWeight(.semibold)
-                        .transition(.scale.combined(with: .opacity))
-                }
-            }
-            .padding(.vertical, 8)
-            .padding(.horizontal, 12)
-            .background(isSelected ? Color.accentColor : Color(.secondarySystemGroupedBackground))
-            .clipShape(RoundedRectangle(cornerRadius: 10))
+            GetReadyChoiceChip(label: label, isSelected: isSelected)
         }
         .buttonStyle(.plain)
-        .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
-        .listRowBackground(Color.clear)
     }
 }

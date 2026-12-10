@@ -91,6 +91,7 @@ struct GetReadyApp: App {
     var body: some Scene {
         WindowGroup {
             AppRootView()
+                .tint(GetReadyTheme.berry)
                 .environment(\.alarmService, alarmService)
                 .environment(\.travelService, travelService)
                 .environment(\.liveActivityManager, liveActivityManager)

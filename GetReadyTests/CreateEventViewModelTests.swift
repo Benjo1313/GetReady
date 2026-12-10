@@ -480,7 +480,11 @@ struct CreateEventViewModelTests {
             questionKind: .transport
         )]
         let client = MockTravelClient(stubbedMinutes: 30)
-        let service = TravelService(client: client)
+        let service = TravelService(
+            client: client,
+            transitClient: UnavailableTransitRoutingClient(),
+            locationClient: MockCurrentLocationClient(coordinate: nil)
+        )
         let coordinate = CLLocationCoordinate2D(latitude: 40.6413, longitude: -73.7781)
 
         _ = await vm.applyTravelETA(tasks: tasks, answers: answers, travelService: service, coordinate: coordinate)
@@ -665,5 +669,113 @@ struct CreateEventViewModelTests {
         let events = try context.fetch(FetchDescriptor<Event>())
         #expect(events.count == 1)
         #expect(events[0].name == "Night Out")
+    }
+
+    @Test("defaultArrivalTime rounds up to clean 5-minute mark with zero seconds")
+    func defaultArrivalTimeRoundsToFiveMinutes() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 19, minute: 53, second: 42))!
+
+        let result = CreateEventViewModel.defaultArrivalTime(from: now, calendar: calendar)
+        let comps = calendar.dateComponents([.hour, .minute, .second], from: result)
+
+        #expect(comps.hour == 21)
+        #expect(comps.minute == 55)
+        #expect(comps.second == 0)
+    }
+
+    @Test("nudgeArrivalTime adjusts by 5-minute increments and prevents moving into the past")
+    func nudgeArrivalTimeAdjustsAndClamps() {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(secondsFromGMT: 0)!
+        let now = calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 10, minute: 0, second: 0))!
+
+        let vm = CreateEventViewModel()
+        vm.arrivalTime = calendar.date(from: DateComponents(year: 2026, month: 12, day: 9, hour: 10, minute: 10, second: 0))!
+
+        vm.nudgeArrivalTime(byMinutes: 5, now: now, calendar: calendar)
+        #expect(calendar.component(.minute, from: vm.arrivalTime) == 15)
+
+        vm.nudgeArrivalTime(byMinutes: -30, now: now, calendar: calendar)
+        #expect(vm.arrivalTime >= now.addingTimeInterval(60))
+    }
+
+    @Test("applyTravelETA passes schedulingDeadline (arrivalTime minus buffer) to TravelService")
+    func applyTravelETAPassesSchedulingDeadline() async {
+        let arrival = Date(timeIntervalSince1970: 1_900_000_000)
+        let vm = CreateEventViewModel()
+        vm.arrivalTime = arrival
+        vm.bufferMinutes = 10
+        let tasks = [TaskDefinition(name: "Travel", defaultDurationMinutes: 20)]
+
+        let client = MockTravelClient(stubbedMinutes: 33)
+        let service = TravelService(
+            client: client,
+            transitClient: UnavailableTransitRoutingClient(),
+            locationClient: MockCurrentLocationClient(coordinate: nil)
+        )
+        let coordinate = CLLocationCoordinate2D(latitude: 41.8827, longitude: -87.6233)
+
+        let updated = await vm.applyTravelETA(tasks: tasks, answers: [], travelService: service, coordinate: coordinate)
+
+        #expect(updated[0].defaultDurationMinutes == 33)
+        #expect(client.capturedArrivalDates == [arrival.addingTimeInterval(-10 * 60)])
+    }
+
+    @Test("selectTransitItinerary updates Travel duration to catch scheduled departure and persists travelSummary")
+    func selectTransitItineraryUpdatesTravelAndPersistsSummary() async throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        let alarmService = AlarmService(scheduler: MockNotificationScheduler())
+
+        let arrival = Date(timeIntervalSince1970: 1_900_000_000)
+        let vm = CreateEventViewModel()
+        vm.eventName = "Work"
+        vm.arrivalTime = arrival
+        vm.bufferMinutes = 10
+        vm.destination = "Willis Tower, Chicago, IL"
+        vm.destinationLatitude = 41.8789
+        vm.destinationLongitude = -87.6359
+        vm.tasks = [
+            TaskDefinition(name: "Get dressed", defaultDurationMinutes: 10),
+            TaskDefinition(name: "Travel", defaultDurationMinutes: 20),
+        ]
+
+        let deadline = vm.schedulingDeadline
+        let itinerary = TransitItinerary(
+            id: "cta-9",
+            startTime: deadline.addingTimeInterval(-32 * 60),
+            endTime: deadline.addingTimeInterval(-6 * 60),
+            durationMinutes: 26,
+            legs: [
+                TransitLeg(
+                    id: "leg-1",
+                    mode: .bus,
+                    agencyName: "Chicago Transit Authority",
+                    routeShortName: "9",
+                    routeLongName: "Ashland",
+                    routeColorHex: "414145",
+                    routeTextColorHex: "ffffff",
+                    headsign: "95th",
+                    fromName: "Ashland & North Ave",
+                    toName: "Ashland & Adams",
+                    startTime: deadline.addingTimeInterval(-30 * 60),
+                    endTime: deadline.addingTimeInterval(-8 * 60),
+                    isRealTime: false
+                )
+            ]
+        )
+
+        vm.selectTransitItinerary(itinerary)
+
+        #expect(vm.tasks[1].defaultDurationMinutes == 32)
+
+        try await vm.createEvent(in: context, alarmService: alarmService)
+
+        let events = try context.fetch(FetchDescriptor<Event>())
+        #expect(events.count == 1)
+        #expect(events[0].travelModeRaw == "transit")
+        #expect(events[0].travelSummary?.contains("CTA Bus #9 · Ashland") == true)
     }
 }

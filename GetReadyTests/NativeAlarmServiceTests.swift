@@ -52,6 +52,7 @@ struct NativeAlarmServiceTests {
         #expect(requests.count == 1)
         #expect(requests.first?.id == SystemNativeAlarmService.alarmID(for: plan.identifier))
         #expect(requests.first?.fireDate == fireDate)
+        #expect(requests.first?.title == "Leave House — Time's up")
     }
 
     @Test("system native alarm service cancels alarm identifiers converted from task identifiers")

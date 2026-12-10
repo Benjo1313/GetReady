@@ -27,7 +27,6 @@ targets:
     entitlements:
       path: GetReady/GetReady.entitlements
       properties:
-        com.apple.developer.alarmkit: true
         com.apple.developer.applesignin:
           - Default
         com.apple.developer.associated-domains:

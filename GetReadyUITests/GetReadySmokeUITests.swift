@@ -4,28 +4,26 @@ final class GetReadySmokeUITests: GetReadyUITestCase {
     func test_personalOnlyOnboardingHidesGroupPlanSignIn() {
         let app = launchOnboardingSmokeTestApp()
 
-        XCTAssertTrue(app.staticTexts["Welcome to GetReady"].waitForExistence(timeout: 5))
-        app.buttons["Next"].tap()
+        XCTAssertTrue(app.staticTexts["Be ready, right on time."].waitForExistence(timeout: 5))
+        app.buttons["Let's go"].tap()
 
         XCTAssertFalse(app.buttons["onboarding.googleSignInButton"].exists)
         XCTAssertFalse(app.buttons["onboarding.continueAsGuestButton"].exists)
 
-        XCTAssertTrue(app.buttons["Skip for Now"].waitForExistence(timeout: 5))
-        app.buttons["Skip for Now"].tap()
+        XCTAssertTrue(app.buttons["Not now"].waitForExistence(timeout: 5))
+        app.buttons["Not now"].tap()
 
-        XCTAssertTrue(app.buttons["Skip for Now"].waitForExistence(timeout: 5))
-        app.buttons["Skip for Now"].tap()
-
-        XCTAssertTrue(app.buttons["Get Started"].waitForExistence(timeout: 5))
-        app.buttons["Get Started"].tap()
+        XCTAssertTrue(app.buttons["Not now"].waitForExistence(timeout: 5))
+        app.buttons["Not now"].tap()
 
         XCTAssertTrue(app.navigationBars["GetReady"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["No Events"].exists)
+        XCTAssertTrue(app.staticTexts["Ready when you are"].exists)
     }
 
     func test_seededEventAppearsOnHomeScreen() {
         let app = launchSmokeTestApp()
 
+        XCTAssertTrue(app.staticTexts["Ready when you are"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["UI Test Event"].waitForExistence(timeout: 5))
     }
 
@@ -38,14 +36,14 @@ final class GetReadySmokeUITests: GetReadyUITestCase {
 
         let settingsNavigationBar = app.navigationBars["Settings"]
         XCTAssertTrue(settingsNavigationBar.waitForExistence(timeout: 5))
-        let settingsCollectionView = app.collectionViews.firstMatch
-        XCTAssertTrue(settingsCollectionView.waitForExistence(timeout: 5))
+        let settingsScrollView = app.scrollViews.firstMatch
+        XCTAssertTrue(settingsScrollView.waitForExistence(timeout: 5))
 
         let nativeAlarmsSection = app.staticTexts["Native Alarms"]
-        XCTAssertTrue(findElement(nativeAlarmsSection, in: settingsCollectionView))
+        XCTAssertTrue(findElement(nativeAlarmsSection, in: settingsScrollView))
 
         let alarmDiagnosticsSection = app.staticTexts["Alarm Diagnostics"]
-        XCTAssertTrue(findElement(alarmDiagnosticsSection, in: settingsCollectionView))
+        XCTAssertTrue(findElement(alarmDiagnosticsSection, in: settingsScrollView))
     }
 
     func test_addButtonOpensPersonalEventFlowWithoutGroupPlanChoice() {
@@ -55,8 +53,59 @@ final class GetReadySmokeUITests: GetReadyUITestCase {
         XCTAssertTrue(addButton.waitForExistence(timeout: 5))
         addButton.tap()
 
+        XCTAssertTrue(app.staticTexts["Choose your starting point"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["createEvent.template.Going Out"].exists)
         XCTAssertTrue(app.buttons["createEvent.startFromScratchButton"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["Shared Event"].exists)
+    }
+
+    func test_seededEventOpensBrandedActiveTimeline() {
+        let app = launchSmokeTestApp()
+
+        let event = app.staticTexts["UI Test Event"]
+        XCTAssertTrue(event.waitForExistence(timeout: 5))
+        event.tap()
+
+        XCTAssertTrue(app.otherElements["activeEvent.currentCard"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Up next"].exists)
+    }
+
+    func test_customTemplateEditorUsesBrandedTaskCards() {
+        let app = launchSmokeTestApp()
+
+        app.buttons["home.addButton"].tap()
+        let createTemplate = app.buttons["createEvent.createCustomTemplateButton"]
+        XCTAssertTrue(createTemplate.waitForExistence(timeout: 5))
+        createTemplate.tap()
+
+        XCTAssertTrue(app.navigationBars["Custom Template"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.scrollViews.firstMatch.exists)
+        XCTAssertTrue(app.otherElements["templateEditor.designCard"].exists)
+    }
+
+    func test_templateQuestionnaireAdvancesToBrandedTaskReview() {
+        let app = launchSmokeTestApp()
+
+        app.buttons["home.addButton"].tap()
+        app.buttons["createEvent.template.Going Out"].tap()
+
+        XCTAssertTrue(app.staticTexts["Plan your arrival"].waitForExistence(timeout: 5))
+        app.buttons["createEvent.detailsNextButton"].tap()
+
+        XCTAssertTrue(app.staticTexts["A few quick details"].waitForExistence(timeout: 5))
+        let questionnaire = app.scrollViews.firstMatch
+        tap(app.buttons["Yes, full shower"], in: questionnaire)
+        tap(app.buttons["Styled"], in: questionnaire)
+        tap(app.buttons["Light / natural"], in: questionnaire)
+        tap(app.buttons["Driving"], in: questionnaire)
+
+        let buildSchedule = app.buttons["Build My Schedule"]
+        XCTAssertEqual(buildSchedule.value as? String, "4 of 4 answered")
+        XCTAssertTrue(buildSchedule.isEnabled)
+        buildSchedule.tap()
+
+        XCTAssertTrue(app.navigationBars["Review Tasks"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Create Event"].exists)
     }
 
     func test_groupInviteLaunchURLDoesNotPresentInviteUIWhenGroupPlansDisabled() {
@@ -80,5 +129,13 @@ final class GetReadySmokeUITests: GetReadyUITestCase {
         }
 
         return false
+    }
+
+    private func tap(_ element: XCUIElement, in scrollView: XCUIElement, maxSwipes: Int = 6) {
+        for _ in 0..<maxSwipes where !element.isHittable {
+            scrollView.swipeUp()
+        }
+        XCTAssertTrue(element.isHittable)
+        element.tap()
     }
 }
