@@ -463,35 +463,32 @@ private struct DetailsStep: View {
                         }
                     }
                 }
+
+                Button {
+                    Task { await onContinue() }
+                } label: {
+                    Group {
+                        if isAdvancing {
+                            ProgressView()
+                                .tint(.white)
+                        } else {
+                            Text("Continue")
+                        }
+                    }
+                }
+                .buttonStyle(GetReadyPrimaryButtonStyle())
+                .disabled(isAdvancing || vm.eventName.trimmingCharacters(in: .whitespaces).isEmpty)
+                .accessibilityIdentifier("createEvent.detailsNextButton")
             }
             .padding(.horizontal, GetReadyTheme.Spacing.lg)
-            .padding(.bottom, 96)
+            .padding(.bottom, GetReadyTheme.Spacing.xxl)
         }
+        .scrollDismissesKeyboard(.interactively)
         .task(id: travelPreviewTaskID) {
             await vm.loadTravelPreview(
                 travelService: travelService,
                 coordinate: locationSearchVM.selectedCoordinate
             )
-        }
-        .safeAreaInset(edge: .bottom) {
-            Button {
-                Task { await onContinue() }
-            } label: {
-                Group {
-                    if isAdvancing {
-                        ProgressView()
-                            .tint(.white)
-                    } else {
-                        Text("Continue")
-                    }
-                }
-            }
-            .buttonStyle(GetReadyPrimaryButtonStyle())
-            .padding(.horizontal, GetReadyTheme.Spacing.lg)
-            .padding(.vertical, GetReadyTheme.Spacing.sm)
-            .background(.ultraThinMaterial)
-            .disabled(isAdvancing || vm.eventName.trimmingCharacters(in: .whitespaces).isEmpty)
-            .accessibilityIdentifier("createEvent.detailsNextButton")
         }
     }
 
