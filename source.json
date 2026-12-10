@@ -14,12 +14,21 @@
       "iconURL": "https://raw.githubusercontent.com/Benjo1313/GetReady/main/assets/sidestore-icon.png",
       "tintColor": "#218F9E",
       "screenshotURLs": [],
-      "version": "1.0",
-      "versionDate": "2026-12-08",
-      "versionDescription": "Initial SideStore build for Get Ready.",
-      "downloadURL": "https://github.com/Benjo1313/GetReady/releases/download/v1.0-b1/GetReady-1.0-b1.ipa",
-      "size": 3327464,
+      "version": "1.1",
+      "versionDate": "2026-12-09",
+      "versionDescription": "Fixed dashboard countdown overlap, 1-minute task steppers, quick 5-minute arrival nudges, predictive driving traffic, CTA/MTA scheduled transit options, Maps directions, and AlarmKit task titles/entitlement cleanup.",
+      "downloadURL": "https://github.com/Benjo1313/GetReady/releases/download/v1.1-b2/GetReady-1.1-b2.ipa",
+      "size": 3516297,
       "versions": [
+        {
+          "version": "1.1",
+          "buildVersion": "2",
+          "date": "2026-12-09",
+          "localizedDescription": "Fixed dashboard countdown overlap, 1-minute task steppers, quick 5-minute arrival nudges, predictive driving traffic, CTA/MTA scheduled transit options, Maps directions, and AlarmKit task titles/entitlement cleanup.",
+          "downloadURL": "https://github.com/Benjo1313/GetReady/releases/download/v1.1-b2/GetReady-1.1-b2.ipa",
+          "size": 3516297,
+          "minOSVersion": "17.0"
+        },
         {
           "version": "1.0",
           "buildVersion": "1",
