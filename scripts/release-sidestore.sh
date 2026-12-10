@@ -125,10 +125,11 @@ IPA_SIZE="$(stat -f%z "$IPA_PATH")"
 TAG="v${VERSION}-b${BUILD_VERSION}"
 RELEASE_DATE="$(date +%Y-%m-%d)"
 SOURCE_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}/source.json"
+ICON_URL="https://raw.githubusercontent.com/${REPO}/${BRANCH}/assets/sidestore-icon.png"
 DOWNLOAD_URL="https://github.com/${REPO}/releases/download/${TAG}/${ASSET_NAME}"
 
 echo "==> Updating $SOURCE_JSON..."
-python3 - "$SOURCE_JSON" "$FEED_NAME" "$FEED_IDENTIFIER" "$SOURCE_URL" "$APP_NAME" "$BUNDLE_ID" "$DEVELOPER_NAME" "$VERSION" "$BUILD_VERSION" "$RELEASE_DATE" "$NOTES" "$DOWNLOAD_URL" "$IPA_SIZE" "$MIN_OS" <<'PY'
+python3 - "$SOURCE_JSON" "$FEED_NAME" "$FEED_IDENTIFIER" "$SOURCE_URL" "$ICON_URL" "$APP_NAME" "$BUNDLE_ID" "$DEVELOPER_NAME" "$VERSION" "$BUILD_VERSION" "$RELEASE_DATE" "$NOTES" "$DOWNLOAD_URL" "$IPA_SIZE" "$MIN_OS" <<'PY'
 import json
 import os
 import sys
@@ -138,6 +139,7 @@ import sys
     feed_name,
     feed_id,
     source_url,
+    icon_url,
     app_name,
     bundle_id,
     developer_name,
@@ -160,6 +162,7 @@ else:
         "name": feed_name,
         "identifier": feed_id,
         "sourceURL": source_url,
+        "iconURL": icon_url,
         "subtitle": "Self-hosted SideStore OTA feed for Get Ready",
         "apps": [],
         "news": [],
@@ -168,6 +171,7 @@ else:
 data["name"] = data.get("name") or feed_name
 data["identifier"] = data.get("identifier") or feed_id
 data["sourceURL"] = source_url
+data["iconURL"] = data.get("iconURL") or icon_url
 data.setdefault("apps", [])
 data.setdefault("news", [])
 
@@ -189,9 +193,22 @@ if app is None:
         "developerName": developer_name,
         "subtitle": "Personal routines and countdown schedules",
         "localizedDescription": "Build and run personal Get Ready timelines with native alarms and schedule buffers.",
+        "iconURL": icon_url,
+        "tintColor": "#218F9E",
+        "screenshotURLs": [],
         "versions": [],
     }
     data["apps"].insert(0, app)
+
+# SideStore requires iconURL and top-level version/download metadata alongside versions[]
+app["iconURL"] = app.get("iconURL") or icon_url
+app["tintColor"] = app.get("tintColor") or "#218F9E"
+app.setdefault("screenshotURLs", [])
+app["version"] = version
+app["versionDate"] = release_date
+app["versionDescription"] = notes
+app["downloadURL"] = download_url
+app["size"] = size
 
 existing_versions = [
     v
