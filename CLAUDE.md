@@ -133,6 +133,19 @@ Current verified state:
 - 2026-06-20 app build passing on iPhone 17 simulator
 - 2026-06-20 `5` smoke UI tests passing
 
+## Android App
+
+`android/` is a native Kotlin / Jetpack Compose port of the personal planner (`com.benkaul.getready`, Android 8+). It shares no code with the iOS app, so change templates, questionnaire rules, scheduling and recovery logic in both places. Group plans are not ported (the iOS feature flag is off).
+
+- `logic/` pure scheduling, recovery and questionnaire rules; `alerts/` exact alarms, notifications and the full-screen alarm; `travel/` network lookups; `data/` JSON store and settings; `ui/` Compose screens
+- Travel uses free services that need no key: Photon (search), OSRM (driving and walking, **no live traffic**), Transitous (transit), OpenStreetMap tiles
+- The Live Activity equivalent is an ongoing countdown notification, updated by the alarm receiver even when the app is closed
+- Release builds are signed with this Mac's debug key; an APK built on another machine won't install over it
+
+```bash
+cd android && ./gradlew testDebugUnitTest assembleRelease
+```
+
 ## Key Conventions
 
 **App startup** — `GetReadyApp` renders `AppRootView`, not `ContentView` directly. `AppRootView` is where deterministic UI-test bootstrap happens before the normal onboarding/home flow.
