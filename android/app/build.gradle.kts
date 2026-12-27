@@ -17,6 +17,12 @@ android {
         versionName = "1.1.1"
     }
 
+    // Phones only take updates signed with the same key. A Mac with another
+    // debug key sets phoneAppsKeystore in ~/.gradle/gradle.properties.
+    providers.gradleProperty("phoneAppsKeystore").orNull?.let { path ->
+        signingConfigs.getByName("debug") { storeFile = file(path) }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
